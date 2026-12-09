@@ -6,8 +6,9 @@ build-backend = "setuptools.backends._legacy:_Backend"
 target-version = "py311"
 line-length = 100
 # Archived / superseded one-off generators and ad-hoc investigation scripts
-# are not part of the maintained codebase and are excluded from linting.
-extend-exclude = ["_archive", "reports"]
+# are not part of the maintained codebase and are excluded from linting
+# (.google-flow holds generated workspace output and one-off helpers).
+extend-exclude = ["_archive", "reports", ".google-flow"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
