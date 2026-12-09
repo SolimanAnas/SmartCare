@@ -646,7 +646,8 @@ input:checked+.slider:before{transform:translateX(20px)}
 }
 .pdf-btn:hover{border-color:var(--red);background:var(--red-d)}
 .pdf-btn:disabled{opacity:.6;cursor:progress}
-.pdf-ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:var(--red-d);color:var(--red)}
+.pdf-ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.06)}
+.pdf-ico img{display:block;width:32px;height:32px;object-fit:contain}
 .pdf-txt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .pdf-label{font:600 1.125rem/1.1 var(--f-display);letter-spacing:.01em}
 .pdf-sub{font:400 .875rem/1.2 var(--f-ui);color:var(--dim)}

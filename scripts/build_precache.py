@@ -37,6 +37,7 @@ CORE_FILES = [
     "manifest.json",
     "icons/icon.png",
     "icons/sprite.svg",
+    "icons/pdf-icon.png",
     "images/image-01.png",
     "courses/itls/index.html",
     "courses/itls/data/bundle.js",
