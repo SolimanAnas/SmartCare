@@ -641,9 +641,15 @@ input:checked+.slider:before{transform:translateX(20px)}
 
 
 .pdf-btn{
-  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:10px;
-  border:1px solid var(--red,#dc2626);border-radius:12px;background:transparent;color:var(--red,#dc2626);cursor:pointer;
-  font:600 1.0625rem/1 var(--f-display);letter-spacing:.01em;
+  display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:10px;padding:8px 14px;text-align:left;
+  border:1px solid var(--border,rgba(255,255,255,.12));border-radius:12px;background:transparent;color:var(--text);cursor:pointer;
 }
-.pdf-btn:hover{background:var(--red,#dc2626);color:#fff}
+.pdf-btn:hover{border-color:var(--red);background:var(--red-d)}
 .pdf-btn:disabled{opacity:.6;cursor:progress}
+.pdf-ico{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.06)}
+.pdf-ico img{display:block;width:32px;height:32px;object-fit:contain}
+.pdf-txt{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.pdf-label{font:600 1.125rem/1.1 var(--f-display);letter-spacing:.01em}
+.pdf-sub{font:400 .875rem/1.2 var(--f-ui);color:var(--dim)}
+.pdf-dl{flex:none;color:var(--dim)}
+.pdf-btn:hover .pdf-dl{color:var(--red)}

@@ -12,6 +12,7 @@ self.__PRECACHE = [
   "manifest.json",
   "icons/icon.png",
   "icons/sprite.svg",
+  "icons/pdf-icon.png",
   "images/image-01.png",
   "courses/itls/index.html",
   "courses/itls/data/bundle.js",
@@ -173,4 +174,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "5cc3d5b6cc";
+self.__PRECACHE_VERSION = "e3cb958bff";
