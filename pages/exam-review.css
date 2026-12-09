@@ -639,3 +639,11 @@ input:checked+.slider:before{transform:translateX(20px)}
 .amoled-badge svg.lucide,
 .res-ttl svg.lucide { width: 1em; height: 1em; margin-right: 4px; }
 
+
+.pdf-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:10px;
+  border:1px solid var(--red,#dc2626);border-radius:12px;background:transparent;color:var(--red,#dc2626);cursor:pointer;
+  font:600 1.0625rem/1 var(--f-display);letter-spacing:.01em;
+}
+.pdf-btn:hover{background:var(--red,#dc2626);color:#fff}
+.pdf-btn:disabled{opacity:.6;cursor:progress}

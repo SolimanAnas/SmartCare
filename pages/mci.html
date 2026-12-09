@@ -374,6 +374,7 @@ textarea.mt-input{min-height:64px;resize:vertical}
             </div>
             <button type="button" class="exam-card start-btn" id="startBtn" onclick="startSelectedExam()">Start practice</button>
             <p class="hub-last" id="hubLast" hidden></p>
+            <button type="button" class="pdf-btn" id="pdfBtn"><svg class="lucide" width="1.25em" height="1.25em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#file-pdf"/></svg><span class="pdf-label">Download questions (PDF)</span></button>
           </div>
         </section>
 
@@ -620,6 +621,8 @@ textarea.mt-input{min-height:64px;resize:vertical}
 
 <script>window.EXAM_CONFIG = { id: 'mci' };</script>
 <script src="exam-review.js"></script>
+<script src="../vendor/jspdf-2.5.2.umd.min.js" defer></script>
+<script src="exam-pdf.js" defer></script>
 <script>
 'use strict';
 // MCI only: the START triage and METHANE tools and Officer roles, shown as

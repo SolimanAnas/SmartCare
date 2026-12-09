@@ -66,6 +66,7 @@ self.__PRECACHE = [
   "pages/ecg.html",
   "pages/empact.html",
   "pages/ems-tools.html",
+  "pages/exam-pdf.js",
   "pages/exam-review.css",
   "pages/exam-review.js",
   "pages/itls-chapter.html",
@@ -102,6 +103,7 @@ self.__PRECACHE = [
   "fonts/fonts.css",
   "fonts/inter-var.woff2",
   "vendor/chart-4.5.1.umd.min.js",
+  "vendor/jspdf-2.5.2.umd.min.js",
   "vendor/supabase-js-2.110.0.mjs",
   "vendor/fontawesome/css/all.min.css",
   "vendor/fontawesome/webfonts/fa-brands-400.woff2",
@@ -171,4 +173,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "bf1ed47742";
+self.__PRECACHE_VERSION = "5cc3d5b6cc";
