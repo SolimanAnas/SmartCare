@@ -118,14 +118,15 @@ body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(
 .tool-card{background:var(--sf);border:1px solid var(--br);border-radius:14px;padding:11px 10px 10px;cursor:pointer;transition:transform .15s,border-color .2s,box-shadow .2s;-webkit-user-select:none;user-select:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
 .tool-card:active{transform:scale(.97)}
 .tool-card:hover{border-color:var(--br2)}
-.tc-icon{font-size:1.25rem;line-height:1}
+.tc-icon{width:52px;height:52px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tc-icon img{width:100%;height:100%;display:block;object-fit:contain}
 .tc-title{font-size:.82rem;font-weight:800;line-height:1.2}
 .tc-desc{font-size:.66rem;color:var(--muted);line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 
 /* List view: one compact row per tool — icon | title/desc | tag */
 .tool-grid.is-list{grid-template-columns:1fr;gap:7px}
-.tool-grid.is-list .tool-card{display:grid;grid-template-columns:34px 1fr auto;grid-template-areas:"i t g" "i d g";align-items:center;column-gap:11px;row-gap:1px;text-align:left;padding:9px 12px;border-radius:12px}
-.tool-grid.is-list .tc-icon{grid-area:i;width:34px;height:34px;border-radius:10px;background:var(--sf2);display:flex;align-items:center;justify-content:center;font-size:1.05rem}
+.tool-grid.is-list .tool-card{display:grid;grid-template-columns:42px 1fr auto;grid-template-areas:"i t g" "i d g";align-items:center;column-gap:11px;row-gap:1px;text-align:left;padding:9px 12px;border-radius:12px}
+.tool-grid.is-list .tc-icon{grid-area:i;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
 .tool-grid.is-list .tc-title{grid-area:t;align-self:end}
 .tool-grid.is-list .tc-desc{grid-area:d;align-self:start}
 .tool-grid.is-list .tc-tag{grid-area:g;margin-top:0}
@@ -314,83 +315,83 @@ body::before{content:"";position:fixed;inset:0;background-image:radial-gradient(
 
   <div class="tool-grid" id="toolGrid">
 	<div class="tool-card" role="button" tabindex="0" onclick="window.location.href='medical-asm.html'">
-      <div class="tc-icon"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#stethoscope"/></svg></div>
+      <div class="tc-icon"><img src="../icons/tools/medical-asm.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">Medical Assessment</div>
       <div class="tc-desc">Primary &amp; secondary survey</div>
       <span class="tc-tag tag-cardio">Medical</span>
     </div>
 
     <div class="tool-card" role="button" tabindex="0" onclick="window.location.href='trauma.html'">
-      <div class="tc-icon"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#droplet"/></svg></div>
+      <div class="tc-icon"><img src="../icons/tools/trauma-asm.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">Trauma Assessment</div>
       <div class="tc-desc">Rapid trauma survey checklist</div>
       <span class="tc-tag tag-trauma">Trauma</span>
     </div>
     
     <div class="tool-card" role="button" tabindex="0" onclick="window.location.href='GCS.html'">
-      <div class="tc-icon"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#brain"/></svg></div>
+      <div class="tc-icon"><img src="../icons/tools/gcs.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">GCS Score</div>
       <div class="tc-desc">Glasgow Coma Scale Assessment</div>
       <span class="tc-tag tag-neuro">Neuro</span>
     </div>
     <div class="tool-card" role="button" tabindex="0" onclick="openApgar()">
-      <div class="tc-icon">&#x1F476;</div>
+      <div class="tc-icon"><img src="../icons/tools/apgar.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">APGAR Score</div>
       <div class="tc-desc">Neonatal assessment at 1 &amp; 5 min</div>
       <span class="tc-tag tag-neo">Neonatal</span>
     </div>
 
     <div class="tool-card" role="button" tabindex="0" onclick="openBurns()">
-      <div class="tc-icon">&#x1F525;</div>
+      <div class="tc-icon"><img src="../icons/tools/burns.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">Burn Surface Area</div>
       <div class="tc-desc">Rule of Nines + Parkland formula</div>
       <span class="tc-tag tag-trauma">Trauma</span>
     </div>
 
     <div class="tool-card" role="button" tabindex="0" onclick="openRts()">
-      <div class="tc-icon">&#x1F4CA;</div>
+      <div class="tc-icon"><img src="../icons/tools/rts.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">Revised Trauma Score</div>
       <div class="tc-desc">GCS + SBP + RR triage calculator</div>
       <span class="tc-tag tag-trauma">Trauma</span>
     </div>
 
     <div class="tool-card" role="button" tabindex="0" onclick="openStart()">
-      <div class="tc-icon">&#x1F6A8;</div>
+      <div class="tc-icon"><img src="../icons/tools/start.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">START Triage</div>
       <div class="tc-desc">MCI step-by-step triage flow</div>
       <span class="tc-tag tag-mci">MCI</span>
     </div>
 
     <div class="tool-card" role="button" tabindex="0" onclick="window.location.href='methane.html'">
-      <div class="tc-icon"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#radio"/></svg></div>
+      <div class="tc-icon"><img src="../icons/tools/methane.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">METHANE Report</div>
       <div class="tc-desc">Major incident scene report builder</div>
       <span class="tc-tag tag-mci">MCI</span>
     </div>
 	
     <div class="tool-card" role="button" tabindex="0" onclick="window.location.href='Carevent.html'">
-      <div class="tc-icon"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#wind"/></svg></div>
+      <div class="tc-icon"><img src="../icons/tools/o2.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">O₂ Calculator</div>
       <div class="tc-desc">Cylinder duration &amp; planning</div>
       <span class="tc-tag tag-calc">Airway</span>
     </div>
 
     <div class="tool-card" role="button" tabindex="0" onclick="window.location.href='respiratory-patterns.html'">
-      <div class="tc-icon"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#activity"/></svg></div>
+      <div class="tc-icon"><img src="../icons/tools/respiratory.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">Respiratory Patterns</div>
       <div class="tc-desc">Animated waveform &amp; pattern recognition</div>
       <span class="tc-tag tag-resp">Airway</span>
     </div>
 
     <div class="tool-card" role="button" tabindex="0" onclick="window.location.href='ecg.html'">
-      <div class="tc-icon"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#heart-pulse"/></svg></div>
+      <div class="tc-icon"><img src="../icons/tools/ecg.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">ECG Simulator</div>
       <div class="tc-desc">Live 12-lead lab: 68 rhythms and a quiz</div>
       <span class="tc-tag tag-cardio">Cardiac</span>
     </div>
 
     <div class="tool-card" role="button" tabindex="0" onclick="window.location.href='megacode.html'">
-      <div class="tc-icon"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#zap"/></svg></div>
+      <div class="tc-icon"><img src="../icons/tools/megacode.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></div>
       <div class="tc-title">ACLS Megacode</div>
       <div class="tc-desc">12 live-monitor arrest scenarios</div>
       <span class="tc-tag tag-cardio">Simulator</span>

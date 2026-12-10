@@ -677,9 +677,10 @@
         }
         a.h-tile:active { transform: scale(.97); }
         .h-ico {
-            width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
-            background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); font-size: 1.25rem;
+            width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+            overflow: hidden;
         }
+        .h-ico img { width: 100%; height: 100%; display: block; object-fit: contain; }
         .h-tile-t { font-size: .8rem; font-weight: 700; line-height: 1.2; color: var(--text-primary); }
 
         a.h-mega {
@@ -1339,19 +1340,20 @@
             </div>`;
 
         // ━━ Quick access: icon tiles ━━
+        const HOME_ICO = (name, size = 48) => `<img src="icons/home/${name}.webp" alt="" width="${size}" height="${size}" loading="lazy" decoding="async">`;
         const tile = (href, icon, color, label, search) => `
                 <a href="${href}" class="menu-card h-tile" style="--c:${color}" data-search="${search}">
-                    <span class="h-ico">${ICO(icon)}</span><span class="h-tile-t">${label}</span>
+                    <span class="h-ico">${HOME_ICO(icon)}</span><span class="h-tile-t">${label}</span>
                 </a>`;
         const quickHtml = `
             <div class="section-label h-label">Quick access</div>
             <div class="h-tiles" data-section="quick">
-                ${tile('chapters/c-index.html?view=summary', 'clipboard-list', '#0056b3', 'Full Index', 'Index Full Table of Contents c-index')}
-                ${tile('pages/drug-calculator.html', 'pill', '#0ca678', 'Drug Calculator', 'Drug Calculator dose doses medication')}
-                ${tile('pages/ecg.html', 'heart-pulse', '#e03131', 'ECG Simulator', 'ECG Simulator rhythms arrhythmia')}
-                ${tile('pages/aha.html', 'activity', '#f76707', 'AHA Algorithms', 'AHA Algorithms ACLS PALS flowcharts')}
-                ${tile('pages/med-index.html', 'book-open', '#845ef7', 'Formulary', 'Medication Formulary drug reference monographs')}
-                ${tile('pages/ems-tools.html', 'layout-grid', '#6741d9', 'More Tools', 'EMS Tools GCS calculators more tools')}
+                ${tile('chapters/c-index.html?view=summary', 'full-index', '#0056b3', 'Full Index', 'Index Full Table of Contents c-index')}
+                ${tile('pages/drug-calculator.html', 'drug-calculator', '#0ca678', 'Drug Calculator', 'Drug Calculator dose doses medication')}
+                ${tile('pages/ecg.html', 'ecg-simulator', '#e03131', 'ECG Simulator', 'ECG Simulator rhythms arrhythmia')}
+                ${tile('pages/aha.html', 'aha-algorithms', '#f76707', 'AHA Algorithms', 'AHA Algorithms ACLS PALS flowcharts')}
+                ${tile('pages/med-index.html', 'formulary', '#845ef7', 'Formulary', 'Medication Formulary drug reference monographs')}
+                ${tile('pages/ems-tools.html', 'more-tools', '#6741d9', 'More Tools', 'EMS Tools GCS calculators more tools')}
             </div>
             <div data-section="mega">
                 <a href="pages/megacode.html" class="menu-card h-mega" data-search="ACLS Megacode Simulator Cardiac Arrest scenarios monitor">
@@ -1427,17 +1429,17 @@
         // ━━ Courses, exams, planner and statistics: a compact list ━━
         const link = (href, icon, color, title, sub, search, extra) => `
                 <a ${href ? `href="${href}"` : 'role="button" tabindex="0"'} class="menu-card h-link" style="--c:${color}" data-search="${search}" ${extra || ''}>
-                    <span class="h-ico">${ICO(icon)}</span>
+                    <span class="h-ico">${HOME_ICO(icon)}</span>
                     <span class="h-link-t"><b>${title}</b><small>${sub}</small></span>
                     <span class="h-chev">${ICO('chevron-right')}</span>
                 </a>`;
         const coursesExamsHtml = `
             <div class="section-label h-label">Courses &amp; exams</div>
             <div class="h-links" data-section="courses">
-                ${link('pages/courses.html', 'graduation-cap', '#6741d9', 'Courses', 'ITLS, EMPACT, ACLS, BLS and more', 'Courses Training ITLS EMPACT ACLS BLS')}
-                ${link('src/prometric/exam.html', 'notebook-pen', '#0056b3', 'Prometric Paramedic / EMT exam', 'NREMT-style practice for both levels', 'Prometric NREMT Paramedic EMT Exam Practice Questions')}
-                ${link('pages/prometric-planner.html', 'target', '#d63384', 'Prometric study planner', 'A day-by-day plan to your exam date', 'Prometric Study Planner Schedule Deadline Countdown Track')}
-                ${link('', 'chart-no-axes-column', '#0ca678', 'Statistics &amp; progress', 'Your study analytics', 'Statistics Progress Dashboard accuracy attempts', 'data-chapter="statistics"')}
+                ${link('pages/courses.html', 'courses', '#6741d9', 'Courses', 'ITLS, EMPACT, ACLS, BLS and more', 'Courses Training ITLS EMPACT ACLS BLS')}
+                ${link('src/prometric/exam.html', 'prometric-exam', '#0056b3', 'Prometric Paramedic / EMT exam', 'NREMT-style practice for both levels', 'Prometric NREMT Paramedic EMT Exam Practice Questions')}
+                ${link('pages/prometric-planner.html', 'prometric-planner', '#d63384', 'Prometric study planner', 'A day-by-day plan to your exam date', 'Prometric Study Planner Schedule Deadline Countdown Track')}
+                ${link('', 'statistics', '#0ca678', 'Statistics &amp; progress', 'Your study analytics', 'Statistics Progress Dashboard accuracy attempts', 'data-chapter="statistics"')}
             </div>`;
 
         // ━━ Offline download ━━
