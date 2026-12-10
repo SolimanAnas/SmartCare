@@ -216,6 +216,16 @@
       "review_date": null
     },
     {
+      "file": "src/OB/obstetrics.json",
+      "exam_id": "obstetrics",
+      "title": "Obstetrics Exam",
+      "guideline_source": "DCAS CPG 2025",
+      "content_version": "1.0",
+      "review_status": "unreviewed",
+      "reviewer": null,
+      "review_date": null
+    },
+    {
       "file": "src/PALS/pals.json",
       "exam_id": "pals",
       "title": "PALS Exam",

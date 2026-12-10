@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+    <!-- Baseline CSP (GitHub Pages can't send headers). 'unsafe-inline' stays until
+         this page's inline scripts/handlers move to .js files. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Maternal & Obstetrics</title>
+    <!-- General SEO Meta Tags -->
+    <meta name="description" content="Maternal and obstetric emergencies exam — labor and delivery, cord complications, abnormal presentations, bleeding in pregnancy, pre-eclampsia, postpartum hemorrhage and newborn resuscitation, aligned to DCAS CPG 2025.">
+    <meta name="keywords" content="SmartCare, pages, obstetrics, maternal, pregnancy, labor and delivery, clinical learning, EMS, NREMT, paramedic study, EMT exam, healthcare education">
+    <meta name="author" content="Soliman Anas">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph / Facebook Meta Tags -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://solimananas.github.io/SmartCare/pages/obstetrics">
+    <meta property="og:title" content="Maternal & Obstetrics">
+    <meta property="og:description" content="Maternal and obstetric emergencies exam — labor and delivery, cord complications, abnormal presentations, bleeding in pregnancy, pre-eclampsia, postpartum hemorrhage and newborn resuscitation, aligned to DCAS CPG 2025.">
+    <meta property="og:image" content="https://solimananas.github.io/SmartCare/images/og.jpg">
+    <meta property="og:image:width" content="1538">
+    <meta property="og:image:height" content="1022">
+    <meta property="og:image:alt" content="SmartCare · Clinical Learning Platform">
+    <meta property="og:locale" content="en-US">
+    <meta property="og:site_name" content="SmartCare">
+
+    <!-- Twitter Meta Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://solimananas.github.io/SmartCare/pages/obstetrics">
+    <meta name="twitter:title" content="Maternal & Obstetrics">
+    <meta name="twitter:description" content="Maternal and obstetric emergencies exam — labor and delivery, cord complications, abnormal presentations, bleeding in pregnancy, pre-eclampsia, postpartum hemorrhage and newborn resuscitation, aligned to DCAS CPG 2025.">
+    <meta name="twitter:image" content="https://solimananas.github.io/SmartCare/images/og.jpg">
+    <meta name="twitter:image:alt" content="SmartCare · Clinical Learning Platform">
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://solimananas.github.io/SmartCare/pages/obstetrics">
+
+    <!-- Favicon & Brand Icons -->
+    <link rel="icon" type="image/x-icon" href="../favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="../icons/icon-96x96.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="../icons/icon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="../icons/icon.png">
+    <link rel="shortcut icon" href="../icons/icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="../icons/icon.png">
+
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Maternal & Obstetrics",
+  "url": "https://solimananas.github.io/SmartCare/pages/obstetrics",
+  "description": "Maternal and obstetric emergencies exam — labor and delivery, cord complications, abnormal presentations, bleeding in pregnancy, pre-eclampsia, postpartum hemorrhage and newborn resuscitation, aligned to DCAS CPG 2025.",
+  "image": "https://solimananas.github.io/SmartCare/images/og.jpg",
+  "author": {
+    "@type": "Person",
+    "name": "Soliman Anas"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "SmartCare",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://solimananas.github.io/SmartCare/icons/icon.png"
+    }
+  },
+  "inLanguage": "en-US"
+}
+    </script>
+    <link rel="preload" href="../fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../fonts/barlow-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../fonts/fonts.css">
+    <link rel="stylesheet" href="exam-review.css">
+</head>
+<body>
+
+<!-- Skip link for accessibility -->
+<a href="#mainContent" class="skip-link">Skip to main content</a>
+
+<!-- Toast container -->
+<div id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Selector -->
+<div id="selectorScreen">
+  <div class="hub">
+    <div class="hub-top">
+      <a href="courses.html" class="hub-back"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#arrow-left"/></svg> Courses</a>
+      <div class="sel-theme-row" role="group" aria-label="Theme">
+        <button class="tp tp-dark" id="s-tp-dark" onclick="setTheme('dark')" aria-label="Dark theme" aria-pressed="false"></button>
+        <button class="tp tp-light" id="s-tp-light" onclick="setTheme('light')" aria-label="Light theme" aria-pressed="false"></button>
+        <button class="tp tp-sepia" id="s-tp-sepia" onclick="setTheme('sepia')" aria-label="Sepia theme" aria-pressed="false"></button>
+        <button class="tp tp-green" id="s-tp-green" onclick="setTheme('green')" aria-label="Green theme" aria-pressed="false"></button>
+      </div>
+    </div>
+
+    <div class="hub-cols">
+      <div class="hub-col">
+        <div class="course-card-wrap">
+          <header class="course-card" data-cat="medical">
+            <svg class="cc-icon" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#baby"/></svg>
+            <h1 class="cc-short">Obstetrics</h1>
+            <p class="cc-name">Maternal & Obstetrics</p>
+            <div class="cc-band">Medical</div>
+          </header>
+        </div>
+        <a class="hub-disclaimer" href="about.html#disclaimer">Study aid only — not for direct patient care</a>
+
+        <section class="hub-sec" aria-labelledby="examH">
+          <div class="hub-head"><h2 class="hub-h" id="examH">Course exam</h2><span class="hub-aside">30 questions</span></div>
+          <div class="hub-panel">
+            <div class="seg bank-seg" id="bankSeg" role="group" aria-label="Question bank" hidden>
+              <button type="button" data-bank="b1" data-path="../src/OB/obstetrics.json" data-name="Obstetrics Exam" data-label="" data-n="30" data-about="30 questions — DCAS CPG 2025." aria-pressed="true">Obstetrics</button>
+            </div>
+            <p class="bank-about" id="bankAbout" aria-live="polite" hidden>30 questions — DCAS CPG 2025.</p>
+            <div class="mode-row" role="group" aria-label="Exam mode">
+              <button class="mode-btn active-study" id="modeStudyBtn" onclick="setModeUI('study')" aria-pressed="true">Practice<span class="mode-hint">Answer and explanation after each question</span></button>
+              <button class="mode-btn" id="modeExamBtn" onclick="setModeUI('exam')" aria-pressed="false">Exam<span class="mode-hint">Timed, scored when you submit</span></button>
+            </div>
+            <div class="qcount">
+              <span class="qcount-l" id="qCountL">Questions</span>
+              <div class="seg" id="qSeg" role="group" aria-labelledby="qCountL">
+                <button type="button" data-n="20" aria-pressed="false">20</button>
+                <button type="button" data-n="9999" aria-pressed="true" id="qAll">All 30</button>
+              </div>
+              <input type="hidden" id="qCount" value="9999">
+            </div>
+            <button type="button" class="exam-card start-btn" id="startBtn" onclick="startSelectedExam()">Start practice</button>
+            <p class="hub-last" id="hubLast" hidden></p>
+            <button type="button" class="pdf-btn" id="pdfBtn"><span class="pdf-ico"><img src="../icons/pdf-icon.png" width="32" height="32" alt="" aria-hidden="true"></span><span class="pdf-txt"><span class="pdf-label">Download questions (PDF)</span><span class="pdf-sub">All questions with answers highlighted</span></span><svg class="lucide pdf-dl" width="1.25em" height="1.25em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#download"/></svg></button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Exam screen -->
+<div id="examScreen" role="main" aria-label="Exam interface">
+  <header class="exam-header">
+    <div class="eh-left">
+      <button class="sb-toggle" onclick="toggleSidebar()" aria-label="Toggle question navigator" aria-expanded="false"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#menu"/></svg></button>
+      <span class="hdr-brand">Obstetrics</span>
+      <span class="hdr-exam" id="examName" aria-live="polite">—</span>
+      <span class="hdr-mode m-exam" id="modeBadge" aria-live="polite">Exam</span>
+    </div>
+    <div class="eh-center">
+      <div class="hdr-timer" id="timerDisplay" role="timer" aria-live="polite">00:00</div>
+    </div>
+    <div class="eh-right">
+      <div class="hdr-themes" role="group" aria-label="Quick theme switch">
+        <button class="tp tp-dark" id="h-tp-dark" onclick="setTheme('dark')" aria-label="Dark theme"></button>
+        <button class="tp tp-light" id="h-tp-light" onclick="setTheme('light')" aria-label="Light theme"></button>
+        <button class="tp tp-sepia" id="h-tp-sepia" onclick="setTheme('sepia')" aria-label="Sepia theme"></button>
+        <button class="tp tp-green" id="h-tp-green" onclick="setTheme('green')" aria-label="Green theme"></button>
+      </div>
+      <button class="hbtn hbtn-flag" id="markBtn" onclick="toggleMark()" aria-pressed="false">
+        <svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#flag"/></svg> <span class="btn-txt">Flag</span>
+      </button>
+      <!-- Back button for study mode -->
+      <button class="hbtn hbtn-back" id="backBtn" onclick="confirmExit()" style="display:none"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#arrow-left"/></svg> Exit</button>
+      <button class="hbtn hbtn-end" id="endBtn" onclick="openEndModal()">Submit</button>
+    </div>
+  </header>
+  
+  <div class="exam-body">
+    <aside class="sidebar" id="sidebar" aria-label="Question navigator">
+      <div class="sb-hdr">
+        <h2 class="sb-ttl">Questions</h2>
+        <div class="sb-filters" role="group" aria-label="Show questions">
+          <button class="sb-filter-btn active" data-filter="all" onclick="filterGrid('all')" aria-pressed="true">All</button>
+          <button class="sb-filter-btn" data-filter="unanswered" onclick="filterGrid('unanswered')" aria-pressed="false">To do</button>
+          <button class="sb-filter-btn" data-filter="flagged" onclick="filterGrid('flagged')" aria-pressed="false">Flagged</button>
+        </div>
+        <div class="sb-legend" aria-label="Question status legend">
+          <div class="sb-leg"><div class="leg-dot ld-unseen" aria-hidden="true"></div>Unanswered</div>
+          <div class="sb-leg"><div class="leg-dot ld-current" aria-hidden="true"></div>Current</div>
+          <div class="sb-leg"><div class="leg-dot ld-done" aria-hidden="true"></div>Answered</div>
+          <div class="sb-leg"><div class="leg-dot ld-flag" aria-hidden="true"></div>Flagged</div>
+        </div>
+      </div>
+      <div class="sb-scroll"><div class="q-grid" id="qGrid" role="listbox" aria-label="Questions"></div></div>
+      <div class="sb-stats" aria-live="polite">
+        <div class="sb-stat"><span class="ss-lbl">Answered</span><span class="ss-val" id="stAns">0</span></div>
+        <div class="sb-stat"><span class="ss-lbl">Unanswered</span><span class="ss-val" id="stUns">0</span></div>
+        <div class="sb-stat"><span class="ss-lbl">Flagged</span><span class="ss-val" id="stFlg">0</span></div>
+      </div>
+    </aside>
+    
+    <main class="q-main" id="mainContent">
+      <div class="q-scroll" id="qScroll">
+        <div class="q-hdr">
+          <span class="q-badge" id="qBadge" aria-live="polite">Question 1 of 50</span>
+          <div class="q-pbar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Progress">
+            <div class="q-pfill" id="qPfill"></div>
+          </div>
+        </div>
+        
+        <!-- Loading skeleton -->
+        <div id="qLoading" style="display:none">
+          <div class="skeleton skeleton-text"></div>
+          <div class="skeleton skeleton-text"></div>
+          <div class="skeleton skeleton-text" style="width:80%"></div>
+          <div style="margin-top:18px"></div>
+          <div class="skeleton skeleton-opt"></div>
+          <div class="skeleton skeleton-opt"></div>
+          <div class="skeleton skeleton-opt"></div>
+          <div class="skeleton skeleton-opt"></div>
+        </div>
+        
+        <div class="q-box" id="qBox">
+		<span id="qText" aria-live="polite">Loading…</span>
+		</div>
+        
+        <div class="opts" id="optsList" role="radiogroup" aria-label="Answer choices"></div>
+        
+        <div id="expArea" aria-live="polite"></div>
+
+        <!-- Study mode actions -->
+        <div id="studyActions" class="study-actions" style="display:none">
+          <button class="study-btn" id="hintBtn" onclick="showHint()"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#lightbulb"/></svg> Show hint</button>
+          <button class="study-btn primary" id="answerBtn" onclick="revealAnswer()" disabled><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#circle-check-big"/></svg> Reveal answer</button>
+        </div>
+        
+        <!-- Confidence rating for study mode -->
+        <div id="confidenceRow" class="confidence-row" style="display:none" aria-label="How sure are you?">
+          <span class="conf-label" aria-hidden="true">How sure are you?</span>
+          <button class="confidence-btn" data-level="high" onclick="setConfidence('high')"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#smile"/></svg> Sure</button>
+          <button class="confidence-btn" data-level="medium" onclick="setConfidence('medium')"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#message-circle-question"/></svg> Maybe</button>
+          <button class="confidence-btn" data-level="low" onclick="setConfidence('low')"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#frown"/></svg> Guessed</button>
+        </div>
+      </div>
+      
+      <div class="q-nav">
+        <button class="nav-btn nav-prev" id="prevBtn" onclick="nav(-1)" disabled aria-label="Previous question"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#arrow-left"/></svg> Prev</button>
+        <span class="nav-ctr" id="navCtr" aria-live="polite">1 / 50</span>
+        <button class="nav-btn nav-next" id="nextBtn" onclick="nav(1)" aria-label="Next question">Next <svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#arrow-right"/></svg></button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Results screen -->
+<div id="resultsScreen">
+  <div class="res-hdr">
+    <span class="res-ttl">Results</span>
+    <span id="resExamName" aria-live="polite"></span>
+    <button class="res-back" onclick="goSelector()"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#arrow-left"/></svg> Obstetrics home</button>
+  </div>
+  <div class="res-scroll">
+    <div id="resContent">
+      <!-- Results will be injected here -->
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="endModal" onclick="if(event.target===this)closeModal()" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-ico" aria-hidden="true"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#upload"/></svg></div>
+    <div class="modal-ttl" id="modalTitle">Submit your answers?</div>
+    <div class="modal-sub">You can't change answers after you submit.</div>
+    <div class="modal-stats" aria-live="polite">
+      <div class="ms-box"><div class="ms-num" id="mAns">0</div><div class="ms-lbl">Answered</div></div>
+      <div class="ms-box"><div class="ms-num" id="mUns">0</div><div class="ms-lbl">To do</div></div>
+      <div class="ms-box"><div class="ms-num" id="mFlg">0</div><div class="ms-lbl">Flagged</div></div>
+    </div>
+    <div class="modal-btns">
+      <button class="mbtn mbtn-cancel" onclick="closeModal()">Keep going</button>
+      <button class="mbtn mbtn-submit" onclick="submitExam()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Exit Confirmation Modal -->
+<div class="modal-bg" id="exitModal" onclick="if(event.target===this)closeExitModal()" role="dialog" aria-modal="true" aria-labelledby="exitModalTitle">
+  <div class="modal">
+    <div class="modal-ico" aria-hidden="true"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#triangle-alert"/></svg>️</div>
+    <div class="modal-ttl" id="exitModalTitle">Leave this exam?</div>
+    <div class="modal-sub" id="exitModalSub">Your progress is saved. You can pick up where you left off.</div>
+    <div class="modal-btns">
+      <button class="mbtn mbtn-cancel" onclick="closeExitModal()">Stay</button>
+      <button class="mbtn mbtn-submit" onclick="confirmExitNow()">Leave</button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings Modal for Hint Toggle -->
+<div class="modal-bg" id="settingsModal" onclick="if(event.target===this)closeSettingsModal()" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+  <div class="modal">
+    <div class="modal-ico" aria-hidden="true"><svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#settings-2"/></svg>️</div>
+    <div class="modal-ttl" id="settingsModalTitle">Settings</div>
+    <div class="modal-sub">Customize your experience</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--border)">
+      <div>
+        <div style="font-weight:600">Hints (toasts) <svg class="lucide" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="../icons/sprite.svg#smile-plus"/></svg></div>
+        <div style="font-size:.75rem;color:var(--muted)">Show quick feedback messages</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="hintsToggle" onchange="toggleHints()">
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="modal-btns" style="margin-top:16px">
+      <button class="mbtn mbtn-cancel" onclick="closeSettingsModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>window.EXAM_CONFIG = { id: 'obstetrics' };</script>
+<script src="exam-review.js"></script>
+<script src="../vendor/jspdf-2.5.2.umd.min.js" defer></script>
+<script src="exam-pdf.js" defer></script>
+<script src="../src/install-prompt.js" defer></script>
+</body>
+</html>

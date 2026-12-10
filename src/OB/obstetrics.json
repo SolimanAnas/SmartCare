@@ -1,0 +1,427 @@
+{
+  "title": "Maternal & Obstetrics - DCAS CPG 2025 Exam Questions",
+  "description": "Obstetric and newborn emergency questions aligned to the DCAS Clinical Practice Guidelines (Version 3, 2025): labor and delivery, cord complications, abnormal presentations, bleeding in pregnancy, pre-eclampsia, postpartum hemorrhage and newborn resuscitation.",
+  "clinical_use_note": "This is a study aid, not a substitute for current DCAS protocols, clinical training, medical direction, or authorized scope of practice. Specialized internal obstetric maneuvers must only be performed by trained and authorized personnel.",
+  "questions": [
+    {
+      "id": 1,
+      "text": "Which finding most strongly indicates that delivery is imminent and the birth should be prepared for on scene?",
+      "options": [
+        "Contractions every 10 minutes",
+        "Crowning with a strong urge to push",
+        "Rupture of the membranes",
+        "Passage of the mucus plug (bloody show)"
+      ],
+      "correct_answer": "B",
+      "explanation": "Crowning, together with a strong urge to push or bear down, signals that birth is imminent, so prepare to deliver on scene rather than start transport. Contractions 10 minutes apart, ruptured membranes, and bloody show occur earlier in labor and do not by themselves mean birth is imminent.\n\nReference: DCAS CPG 10.1, page 312.",
+      "difficulty": "medium",
+      "topic": "Signs of imminent delivery"
+    },
+    {
+      "id": 2,
+      "text": "A woman at 34 weeks of gestation becomes dizzy and hypotensive while lying flat on her back. What is the most appropriate initial action?",
+      "options": [
+        "Turn her onto her left side or manually displace the uterus to the left",
+        "Place her in the Trendelenburg position",
+        "Keep her supine and elevate both legs",
+        "Sit her fully upright"
+      ],
+      "correct_answer": "A",
+      "explanation": "In late pregnancy the uterus can compress the inferior vena cava when the patient lies supine, reducing venous return and cardiac output (supine hypotensive syndrome). Left lateral positioning, or manual left uterine displacement if she must stay supine, relieves the compression. A tilt to the left is also used when a pregnant patient is immobilized.\n\nReference: DCAS CPG 10.1; standard obstetric practice.",
+      "difficulty": "medium",
+      "topic": "Supine hypotensive syndrome"
+    },
+    {
+      "id": 3,
+      "text": "A patient at 36 weeks of gestation with hypertension has a generalized tonic-clonic seizure. Which medication is the first-line treatment for eclamptic seizures?",
+      "options": [
+        "Phenytoin",
+        "Labetalol",
+        "Magnesium sulfate",
+        "Oxytocin"
+      ],
+      "correct_answer": "C",
+      "explanation": "Magnesium sulfate is the first-line drug to treat and prevent eclamptic seizures. Labetalol treats severe hypertension but does not stop seizures, phenytoin is less effective for eclampsia, and oxytocin is used for postpartum hemorrhage. Give magnesium only within your authorized scope and local protocol, and watch for respiratory depression and loss of reflexes.\n\nReference: No direct CPG statement in the supplied sections; standard obstetric practice, follow your local DCAS protocol and scope.",
+      "difficulty": "medium",
+      "topic": "Eclamptic seizure"
+    },
+    {
+      "id": 4,
+      "text": "When is the ideal time to clamp the cord after delivery of the baby?",
+      "options": [
+        "3 minutes after the baby is out",
+        "2 minutes after the baby is out",
+        "1 minute after the baby is out",
+        "25 seconds after the baby is out"
+      ],
+      "correct_answer": "C",
+      "explanation": "The DCAS CPG describes delayed cord clamping after one minute. It also gives clamp positions of 10 cm, 15 cm, and 20 cm from the umbilicus. Follow the newborn's clinical condition and the local resuscitation pathway.\n\nReference: DCAS CPG 10.1, pages 313–314.",
+      "difficulty": "medium",
+      "topic": "Cord clamping timing"
+    },
+    {
+      "id": 5,
+      "text": "Crowning occurs during which phase of labor?",
+      "options": [
+        "Dilatation",
+        "Placental",
+        "Puerperium",
+        "Expulsion"
+      ],
+      "correct_answer": "D",
+      "explanation": "Crowning occurs near the end of the second stage of labor, the expulsion stage. The DCAS CPG identifies crowning as a sign of imminent birth but does not explicitly name the labor stage; the stage label comes from standard obstetric terminology.\n\nReference: DCAS CPG 10.1, page 312.",
+      "difficulty": "medium",
+      "topic": "Phase of labor when crowning occurs"
+    },
+    {
+      "id": 6,
+      "text": "All of the following are typical causes of vaginal bleeding during pregnancy except:",
+      "options": [
+        "Abortion",
+        "Abruptio placenta",
+        "Ectopic pregnancy",
+        "Prolapsed umbilical cord"
+      ],
+      "correct_answer": "D",
+      "explanation": "Abortion, placental abruption, and ectopic pregnancy can cause maternal vaginal bleeding. Cord prolapse is an obstetric emergency involving risk of fetal cord compression, rather than a typical cause of maternal bleeding. The supplied CPG sections do not explicitly frame this as an MCQ comparison.\n\nReference: No direct CPG statement for this comparison; CPG 10.1 discusses cord prolapse management, pages 314–315.",
+      "difficulty": "medium",
+      "topic": "Causes of vaginal bleeding in pregnancy"
+    },
+    {
+      "id": 7,
+      "text": "Umbilical cord that lies adjacent to the presenting part is referred to as:",
+      "options": [
+        "Overt prolapse",
+        "Occult prolapse",
+        "Nuchal cord",
+        "Cord rupture"
+      ],
+      "correct_answer": "B",
+      "explanation": "Occult cord prolapse describes the cord lying alongside the presenting part and not being visible externally. The CPG provides management for prolapsed cord but does not define this terminology in the cited section.\n\nReference: DCAS CPG 10.1, pages 314–315 (cord prolapse management); terminology not explicitly defined.",
+      "difficulty": "medium",
+      "topic": "Cord adjacent to presenting part"
+    },
+    {
+      "id": 8,
+      "text": "All of the following are types of breech presentation except:",
+      "options": [
+        "Frank",
+        "Transverse",
+        "Complete",
+        "Footling"
+      ],
+      "correct_answer": "B",
+      "explanation": "Frank, complete, and footling are breech presentations. Transverse describes a transverse fetal lie rather than a breech subtype. The CPG discusses breech delivery but does not list these categories in the cited pages.\n\nReference: DCAS CPG 10.1, page 315 (breech presentation management).",
+      "difficulty": "medium",
+      "topic": "Types of breech presentation"
+    },
+    {
+      "id": 9,
+      "text": "A 24-year-old woman complains of severe abdominal pain, weakness, dizziness, and slight vaginal bleeding. She is 12 weeks pregnant. On the basis of these findings, what should you suspect?",
+      "options": [
+        "Normal pregnancy",
+        "Ectopic pregnancy",
+        "Missed abortion",
+        "Placenta previa"
+      ],
+      "correct_answer": "B",
+      "explanation": "Early pregnancy with abdominal pain and vaginal bleeding, especially with weakness or dizziness suggesting possible blood loss, raises concern for ectopic pregnancy and requires urgent assessment and transport. The supplied CPG pages used for this audit do not provide a specific ectopic-pregnancy diagnostic section.\n\nReference: DCAS Not covered in the cited CPG sections.",
+      "difficulty": "medium",
+      "topic": "Suspected ectopic pregnancy"
+    },
+    {
+      "id": 10,
+      "text": "An extremity prolapsed alongside the presenting part is described as:",
+      "options": [
+        "Shoulder dystocia",
+        "Footling presentation",
+        "Breech presentation",
+        "Compound presentation"
+      ],
+      "correct_answer": "D",
+      "explanation": "The DCAS CPG defines compound presentation as presentation of an arm or leg. An extremity presenting alongside the main presenting part is therefore compound presentation; footling is a breech presentation.\n\nReference: DCAS CPG 10.1, page 315.",
+      "difficulty": "medium",
+      "topic": "Compound presentation"
+    },
+    {
+      "id": 11,
+      "text": "At 4:00 AM you are dispatched to a call for a 30-year-old woman in labor. Upon arrival you observe the woman lying on a couch in obvious pain and your physical examination reveals crowning. Which statement regarding crowning is true?",
+      "options": [
+        "Crowning represents the end of the second stage of labor",
+        "Crowning occurs immediately after the amniotic sac is ruptured",
+        "It is safe to transport the patient if the hospital is close",
+        "Gentle pressure should be applied on the baby's head during crowning"
+      ],
+      "correct_answer": "D",
+      "explanation": "The DCAS CPG instructs the provider to support the infant's head and apply gentle counterpressure to help prevent the head from suddenly popping out. This is controlled support/counterpressure, not forceful pressure. The original screenshot answer D is supported and should not be changed to A.\n\nReference: DCAS CPG 10.1, page 313.",
+      "difficulty": "medium",
+      "topic": "Statements about crowning"
+    },
+    {
+      "id": 12,
+      "text": "You are managing a 23-year-old female patient at 34 weeks of gestation with severe per-vaginal bleeding, hemodynamic instability, and no abdominal pain. What condition is the patient most likely suffering from?",
+      "options": [
+        "Abruptio placenta",
+        "Placenta previa",
+        "Placenta accreta",
+        "Vasa previa"
+      ],
+      "correct_answer": "B",
+      "explanation": "Painless vaginal bleeding in the second half of pregnancy is classically associated with placenta previa. This question is an exam-style differential; the cited CPG section addresses PV hemorrhage in pregnancy and its prehospital management rather than confirming diagnosis from this pattern alone.\n\nReference: DCAS CPG 10.3, page 325 (PV hemorrhage in pregnancy).",
+      "difficulty": "medium",
+      "topic": "Painless third-trimester bleeding"
+    },
+    {
+      "id": 13,
+      "text": "A 27-year-old woman at 16 weeks of gestation has increased vaginal bleeding. On arrival, the products of conception have passed out. Which type of abortion is most likely?",
+      "options": [
+        "Incomplete abortion",
+        "Threatened abortion",
+        "Inevitable abortion",
+        "Complete abortion"
+      ],
+      "correct_answer": "D",
+      "explanation": "Complete abortion applies when all products of conception have been expelled. If any products remain in the uterus, the abortion is incomplete. The audited CPG sections do not define these abortion classifications.\n\nReference: DCAS Not covered in the cited CPG sections.",
+      "difficulty": "medium",
+      "topic": "Abortion type after passage of products"
+    },
+    {
+      "id": 14,
+      "text": "Dark brown amniotic fluid is suggestive of:",
+      "options": [
+        "Rh incompatibility",
+        "Intrauterine death (I.U.D.)",
+        "Fetal distress",
+        "Post-maturity"
+      ],
+      "correct_answer": "B",
+      "explanation": "This is a traditional exam association, not a diagnostic rule. Amniotic-fluid color alone does not establish fetal death; fetal status must be confirmed clinically. The audited CPG sections do not state this association.\n\nReference: DCAS Not covered in the cited CPG sections.",
+      "difficulty": "medium",
+      "topic": "Dark brown amniotic fluid"
+    },
+    {
+      "id": 15,
+      "text": "The original question says “pain in placenta previa,” but its options describe bleeding. The intended question is: The bleeding in placenta previa is classically described as:",
+      "options": [
+        "Painless, causeless, recurrent, and revealed",
+        "Painful, causeless, recurrent, and hidden",
+        "Painful, revealed, with obvious cause, and recurrent",
+        "Painless, concealed, causeless, and recurrent"
+      ],
+      "correct_answer": "A",
+      "explanation": "Placenta previa classically causes painless, recurrent vaginal bleeding. “Revealed” means blood drains externally; concealed bleeding is more associated with placental abruption. The audited CPG section addresses PV hemorrhage management and does not list this four-part description.\n\nReference: DCAS CPG 10.3, page 325 (PV hemorrhage in pregnancy).",
+      "difficulty": "medium",
+      "topic": "Bleeding characteristics in placenta previa"
+    },
+    {
+      "id": 16,
+      "text": "A 35-year-old woman at 31 weeks' gestation has severe headache, nausea, blurred vision, sudden edema of the face and hands, and blood pressure 165/100 mmHg. What is she most likely experiencing?",
+      "options": [
+        "An absence seizure",
+        "Eclampsia",
+        "Pre-eclampsia",
+        "Status epilepticus"
+      ],
+      "correct_answer": "C",
+      "explanation": "The DCAS CPG identifies severe hypertension as systolic blood pressure greater than 160 mmHg OR diastolic greater than 110 mmHg. A systolic pressure of 165 mmHg meets the severe threshold even though the diastolic pressure is 100 mmHg. Eclampsia requires a seizure; none is described.\n\nReference: DCAS CPG 10.4, page 329.",
+      "difficulty": "medium",
+      "topic": "Pre-eclampsia with severe features"
+    },
+    {
+      "id": 17,
+      "text": "All of the following are associated with ectopic pregnancy, except:",
+      "options": [
+        "Often unilateral",
+        "Often bilateral",
+        "Bleeding often lighter than a normal period",
+        "Associated with shoulder-tip pain"
+      ],
+      "correct_answer": "B",
+      "explanation": "Ectopic pregnancy commonly causes unilateral pelvic or abdominal pain; shoulder-tip pain can occur with intraperitoneal bleeding. The audited CPG sections do not discuss this symptom comparison.\n\nReference: DCAS Not covered in the cited CPG sections.",
+      "difficulty": "medium",
+      "topic": "Findings associated with ectopic pregnancy"
+    },
+    {
+      "id": 18,
+      "text": "Which of the following is the correct sequence of principal movements that take place during labor?",
+      "options": [
+        "Descent, flexion, internal rotation, crowning, extension, external rotation, and expulsion",
+        "Crowning, flexion, internal rotation, extension, external rotation, and expulsion",
+        "Descent, crowning, internal rotation, flexion, extension, external rotation, and expulsion",
+        "Descent, internal rotation, flexion, external rotation, extension, and expulsion"
+      ],
+      "correct_answer": "A",
+      "explanation": "Option A is the closest among the supplied options. More complete descriptions of cardinal movements commonly include engagement, descent, flexion, internal rotation, extension, restitution, external rotation, and expulsion. Crowning is a visible event during birth, not a separate cardinal movement. The CPG does not set out this sequence.\n\nReference: DCAS Not specified in CPG 10.1, pages 312–315.",
+      "difficulty": "medium",
+      "topic": "Principal movements in labor"
+    },
+    {
+      "id": 19,
+      "text": "A woman reports four pregnancies and three live births. How is this expressed in terms of gravida and para?",
+      "options": [
+        "P-4 – G-3",
+        "P3G4",
+        "G4P3",
+        "G-4 – P-3"
+      ],
+      "correct_answer": "C",
+      "explanation": "Gravida is the total number of pregnancies. Para counts pregnancies reaching the relevant gestational-age threshold, not simply the number of living children. The intended answer assumes all three births meet that threshold. This terminology is not covered in the audited CPG sections.\n\nReference: DCAS Not covered in the cited CPG sections.",
+      "difficulty": "medium",
+      "topic": "Gravida and para"
+    },
+    {
+      "id": 20,
+      "text": "Following delivery, a 21-year-old mother has moderate vaginal bleeding, heart rate rising from 90 to 120 beats/min, and diaphoresis. Which intervention is appropriate?",
+      "options": [
+        "Oxygen, internal vaginal pads, and transport",
+        "Oxygen, placement on the left side, and transport",
+        "Oxygen, treat for shock, and uterine massage during transport",
+        "Oxygen, internal vaginal pads, and treat for shock during transport"
+      ],
+      "correct_answer": "C",
+      "explanation": "Suspect postpartum hemorrhage and assess uterine tone. The DCAS CPG directs fundal massage after placental delivery and continued massage when hemorrhage is uncontrolled, alongside resuscitation measures such as oxygen and IV access/fluids when indicated. Do not insert internal vaginal pads. Massage is especially relevant for an atonic/boggy uterus.\n\nReference: DCAS CPG 10.2, pages 320–322; CPG 10.1, page 314.",
+      "difficulty": "medium",
+      "topic": "Postpartum bleeding with tachycardia"
+    },
+    {
+      "id": 21,
+      "text": "After initial management of a newborn delivered at home, the baby still has peripheral cyanosis and is not crying. What is the next step among the options?",
+      "options": [
+        "Initiate CPR",
+        "Ventilate with a bag-mask device",
+        "Give high-flow oxygen by nonrebreather mask",
+        "Stimulate the baby"
+      ],
+      "correct_answer": "D",
+      "explanation": "The DCAS CPG initial steps include warming, positioning the airway, drying, and stimulation. Peripheral acrocyanosis can occur during transition, but the provider must immediately assess respiratory effort and heart rate. If the infant is apneic/gasping, provide PPV; do not start CPR solely because the baby is not crying.\n\nReference: DCAS CPG 4.6, pages 115–118.",
+      "difficulty": "medium",
+      "topic": "Newborn with peripheral cyanosis"
+    },
+    {
+      "id": 22,
+      "text": "During assessment of a 28-year-old woman at 36 weeks' gestation, you identify a prolapsed umbilical cord. What is the appropriate management?",
+      "options": [
+        "Apply upward pressure to the presenting part until reaching the ambulance",
+        "Apply downward pressure to the presenting part until reaching the hospital",
+        "Apply downward pressure to the presenting part until reaching the ambulance",
+        "Apply upward pressure to the presenting part until reaching the hospital"
+      ],
+      "correct_answer": "D",
+      "explanation": "The CPG directs a gloved hand into the vagina to lift the presenting part off the prolapsed cord and maintain this until hospital. It also describes positioning the mother prone knee-chest or extreme Trendelenburg if needed. This is a specialized intervention; follow training, authorization, and local protocol. Do not attempt to push the cord back inside.\n\nReference: DCAS CPG 10.1, page 314.",
+      "difficulty": "medium",
+      "topic": "Prolapsed umbilical cord"
+    },
+    {
+      "id": 23,
+      "text": "A neonate is not breathing and has a heart rate below 60/min. What is the most appropriate initial action?",
+      "options": [
+        "Provide positive-pressure ventilation (PPV)",
+        "Begin CPR (2:1)",
+        "Begin CPR (3:1)",
+        "Supplemental oxygen"
+      ],
+      "correct_answer": "A",
+      "explanation": "The DCAS CPG sequence starts with PPV for apnea or gasping, initially using room air. For HR below 100/min, the written section specifies BVM ventilation at 40–60 breaths/min for 90 seconds, with heart-rate reassessment every 30 seconds. If HR remains below 60/min, initiate chest compressions with a 3:1 compression-to-ventilation ratio. Therefore 3:1 is not the first action in the scenario as written.\n\nReference: DCAS CPG 4.6, pages 115–117.",
+      "difficulty": "medium",
+      "topic": "Non-breathing neonate with heart rate below 60/min"
+    },
+    {
+      "id": 24,
+      "text": "A woman has excessive bleeding after delivery. All of the following are appropriate interventions in postpartum hemorrhage, except:",
+      "options": [
+        "Fundal pressure",
+        "Administer IV fluids to maintain perfusion",
+        "Initiate breastfeeding",
+        "Administer high-flow oxygen"
+      ],
+      "correct_answer": "A",
+      "explanation": "The CPG supports uterine/fundal massage and allowing the infant to breastfeed to promote uterine contraction and help control bleeding. It also describes oxygen and IV fluids when indicated. Fundal pressure is not the same as fundal massage and is not listed as a recommended intervention; therefore it is the exception. This conclusion is based on the CPG's recommended measures, not an explicit sentence in the CPG declaring fundal pressure contraindicated.\n\nReference: DCAS CPG 10.1, page 314; CPG 10.2, pages 320–322.",
+      "difficulty": "medium",
+      "topic": "Postpartum hemorrhage interventions"
+    },
+    {
+      "id": 25,
+      "text": "What is the priority of care for a newborn who is breathing with central cyanosis and has a heart rate of 100/min, as per CPG guidelines?",
+      "options": [
+        "Give supplemental oxygen",
+        "Begin CPR",
+        "Provide warmth and stimulate the baby",
+        "Give positive-pressure ventilation for 30 seconds"
+      ],
+      "correct_answer": "A",
+      "explanation": "For labored breathing or persistent cyanosis, the CPG directs the provider to attach an SpO₂ monitor and consider supplementary oxygen, starting with low FiO₂. Oxygen should be titrated using the CPG's saturation guidance. Warmth and stimulation are initial care; HR 100/min alone is not an indication for CPR. If the baby is apneic/gasping or ventilation is inadequate, follow the PPV pathway.\n\nReference: DCAS CPG 4.6, pages 117–118.",
+      "difficulty": "medium",
+      "topic": "Newborn breathing with central cyanosis and HR 100/min"
+    },
+    {
+      "id": 26,
+      "text": "You are transporting a third-trimester pregnant trauma patient in spinal motion restriction. What is the ideal way to transport her?",
+      "options": [
+        "Secure the patient in right lateral recumbent position",
+        "Tilt or rotate the board or patient 15–30 degrees to the left",
+        "Manually displace the uterus to the right",
+        "Secure the patient in left lateral recumbent position"
+      ],
+      "correct_answer": "B",
+      "explanation": "Left uterine displacement/left tilt helps reduce aortocaval compression in later pregnancy while maintaining spinal motion restriction. The exact 15–30 degree option is the exam-bank choice; verify the precise positioning detail against the applicable trauma protocol if operationally applying it.\n\nReference: DCAS The cited obstetric CPG pages do not explicitly verify the 15–30 degree figure.",
+      "difficulty": "medium",
+      "topic": "Transporting a pregnant trauma patient"
+    },
+    {
+      "id": 27,
+      "text": "You are assessing a 25-year-old woman who is 26 weeks pregnant and has massive bleeding. What is the first course of action among the options?",
+      "options": [
+        "Place the patient in the left lateral position",
+        "Oxygen therapy",
+        "ECG monitoring and SpO₂",
+        "Initiate IV fluids"
+      ],
+      "correct_answer": "A",
+      "explanation": "The CPG for PV hemorrhage in pregnancy advises left lateral tilt if possible, alongside oxygen, large-bore IV access, fluids for instability, and urgent transport. Positioning must not delay resuscitation or transport.\n\nReference: DCAS CPG 10.3, page 325.",
+      "difficulty": "medium",
+      "topic": "Massive bleeding at 26 weeks"
+    },
+    {
+      "id": 28,
+      "text": "During a breech presentation, the nape of the neck is visible at the vulva. What will you do immediately?",
+      "options": [
+        "Request a doctor on scene",
+        "Place two fingers in the vagina with palm up forming a V to push the baby's head away from the vaginal wall",
+        "Place hand in the vagina with palm up forming a V pushing the baby's head towards the vaginal wall",
+        "Deliver the baby immediately on scene"
+      ],
+      "correct_answer": "B",
+      "explanation": "The CPG states that if the head fails to deliver in a breech birth, fingers are placed in a V between the infant's face and the uterine wall to maintain the airway. Internal maneuvers are specialized and must follow training, authorization, and Tele-EMS consultation/local protocol.\n\nReference: DCAS CPG 10.1, page 315.",
+      "difficulty": "medium",
+      "topic": "Breech delivery with nape of neck visible"
+    },
+    {
+      "id": 29,
+      "text": "What is the ideal position of the mother during breech delivery?",
+      "options": [
+        "Sims position",
+        "Prone position",
+        "Lithotomy position",
+        "Trendelenburg position"
+      ],
+      "correct_answer": "C",
+      "explanation": "Lithotomy is the expected answer in the supplied exam bank. The audited CPG pages do not establish lithotomy as the ideal position for all breech deliveries; actual positioning should follow the CPG's situation-specific instructions and local obstetric protocol. The CPG mentions prone knee-chest or extreme Trendelenburg in the context of prolapsed cord, not as a universal breech-delivery position.\n\nReference: DCAS CPG 10.1, pages 314–315 (specific positioning for cord prolapse; no universal breech position stated).",
+      "difficulty": "medium",
+      "topic": "Position for breech delivery"
+    },
+    {
+      "id": 30,
+      "text": "What is the most appropriate distance to clamp and cut the cord following childbirth?",
+      "options": [
+        "10–15 cm from mother's placenta",
+        "10–15 cm from baby's abdomen",
+        "6–8 cm from baby's abdomen",
+        "6–8 cm from mother's placenta"
+      ],
+      "correct_answer": "B",
+      "explanation": "The DCAS CPG specifies three clamp positions at 10 cm, 15 cm, and 20 cm from the umbilicus, and says to cut between the two clamps furthest from the newborn. Option B is the closest match. Do not use the previous revised-bank answer C (6–8 cm); it conflicts with the uploaded DCAS CPG.\n\nReference: DCAS CPG 10.1, pages 313–314.",
+      "difficulty": "medium",
+      "topic": "Distance to clamp and cut the cord"
+    }
+  ]
+}

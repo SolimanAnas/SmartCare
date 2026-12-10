@@ -821,6 +821,7 @@
         { id: 'ppet',      shortTitle: 'PPET',    title: 'Prehospital Pediatric Emergency Transport', link: 'ppet.html',    icon: 'ambulance',      count: 57,   category: 'pediatrics' },
         { id: 'pals',      shortTitle: 'PALS',    title: 'Pediatric Advanced Life Support',   link: 'pals.html',             icon: 'hand-heart',     count: 57,   category: 'pediatrics' },
         { id: 'medical',   shortTitle: 'Medical', title: 'Medical Emergencies Review',       link: 'medical.html',          icon: 'pill',           count: 45,   category: 'medical' },
+        { id: 'obstetrics', shortTitle: 'Obstetrics', title: 'Maternal & Obstetrics', link: 'obstetrics.html', icon: 'baby', count: 30, category: 'medical' },
         { id: 'ecg-course', shortTitle: 'ECG Course', title: 'ECG Interpretation & Practice Tests', link: '',                        icon: 'activity',       count: 120,  category: 'ecg' },
         { id: 'ecg',        shortTitle: 'ECG Simulator',   title: 'ECG Rhythm Simulator',               link: 'ecg.html',               icon: 'activity',       count: 0,    category: 'ecg' }
     ];
@@ -849,7 +850,7 @@
     // Branded course icons (optimized thumbnails). ecg-test reuses the ecg art.
     const COURSE_IMG = {
         prometric: 'prometric', itls: 'itls', empact: 'empact', bls: 'bls', acls: 'acls', megacode: 'megacode',
-        bdls: 'bdls', mci: 'mci', pepp: 'pepp', ppet: 'ppet', pals: 'pals', medical: 'medical',
+        bdls: 'bdls', mci: 'mci', pepp: 'pepp', ppet: 'ppet', pals: 'pals', medical: 'medical', obstetrics: 'obstetrics',
         ecg: 'ecg', 'ecg-course': 'ecg'
     };
     function courseIcon(course) {
