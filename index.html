@@ -700,8 +700,8 @@
             -webkit-tap-highlight-color: transparent; user-select: none;
         }
         .h-group > summary::-webkit-details-marker { display: none; }
-        .h-gico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
-        .h-gico img { width: 100%; height: 100%; display: block; object-fit: cover; }
+        .h-gico { width: 56px; height: 56px; border-radius: 12px; display: grid; place-items: center; overflow: hidden; flex-shrink: 0; }
+        .h-gico img { width: 100%; height: 100%; display: block; object-fit: contain; }
         .h-gname { flex: 1; font-weight: 700; font-size: .98rem; }
         .h-gcount { font-size: .78rem; font-weight: 700; color: var(--h-muted); background: var(--h-line); padding: 3px 8px; border-radius: 99px; }
         .h-gchev { color: var(--h-muted); transition: transform .2s ease; display: grid; }
@@ -1391,7 +1391,7 @@
                 chaptersHtml += `
                     <details class="h-group${isChecked ? ' is-done' : ''}" data-section="chapters-${ch.id}" data-group="${ch.id}" style="--c:${COLORS[ch.id] || 'var(--primary-accent)'}" ${openGroups[ch.id] ? 'open' : ''}>
                         <summary>
-                            <span class="h-gico"><img src="icons/chapters/${ch.id}.webp" alt="" width="34" height="34" loading="lazy" decoding="async"></span>
+                            <span class="h-gico"><img src="icons/chapters/${ch.id}.webp" alt="" width="56" height="56" loading="lazy" decoding="async"></span>
                             <span class="h-gname">${isForm ? '' : `<span class="h-gnum">${cur.num || ''}</span>`}${name}</span>
                             <span class="h-gcount" data-group-count="${ch.id}">${isChecked ? ICO('check') : (isForm ? 'Ref' : `${cur.sections.length}`)}</span>
                             <span class="h-gchev">${ICO('chevron-down')}</span>

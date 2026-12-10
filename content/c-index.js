@@ -117,10 +117,10 @@ function generateIndexHTML() {
         .acc-head:focus-visible { outline: 2px solid var(--acc, var(--primary-accent)); outline-offset: -2px; }
         .acc-icon {
             display: inline-flex; align-items: center; justify-content: center;
-            width: 38px; height: 38px; flex: 0 0 38px; border-radius: 11px;
+            width: 52px; height: 52px; flex: 0 0 52px; border-radius: 12px;
             overflow: hidden;
         }
-        .acc-icon img { width: 100%; height: 100%; display: block; object-fit: cover; }
+        .acc-icon img { width: 100%; height: 100%; display: block; object-fit: contain; }
         .acc-titles { flex: 1; min-width: 0; }
         .acc-title { font-weight: 700; font-size: 1.06rem; line-height: 1.3; }
         .acc-sub-label { font-size: .8rem; color: var(--text-secondary); margin-top: 2px; }
@@ -214,7 +214,7 @@ function generateIndexHTML() {
         html += `
         <div class="acc-card${isDirect ? ' is-direct' : ''}" data-cid="${ch.id}" style="--acc:${ch.accent};">
             <button class="acc-head" type="button" aria-expanded="false">
-                <span class="acc-icon"><img src="../icons/chapters/${ch.id}.webp" alt="" width="38" height="38" loading="lazy" decoding="async"></span>
+                <span class="acc-icon"><img src="../icons/chapters/${ch.id}.webp" alt="" width="52" height="52" loading="lazy" decoding="async"></span>
                 <span class="acc-titles">
                     <span class="acc-title" data-raw="${escAttr('Chapter ' + ch.num + ' · ' + ch.title)}">Chapter ${ch.num} &middot; ${escAttr(ch.title)}</span>
                     <span class="acc-sub-label">${count} ${count === 1 ? 'topic' : 'topics'}</span>
