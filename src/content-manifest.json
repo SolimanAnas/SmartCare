@@ -219,7 +219,7 @@
       "file": "src/OB/obstetrics.json",
       "exam_id": "obstetrics",
       "title": "Obstetrics Exam",
-      "guideline_source": "DCAS CPG 2025",
+      "guideline_source": "Clinical Practice Guidelines (Obstetrics)",
       "content_version": "1.0",
       "review_status": "unreviewed",
       "reviewer": null,
