@@ -77,11 +77,11 @@ self.__PRECACHE = [
   "pages/med-index.html",
   "pages/medical-asm.html",
   "pages/medical.html",
-  "pages/obstetrics.html",
   "pages/megacode-scenarios.js",
   "pages/megacode.html",
   "pages/megacode.js",
   "pages/methane.html",
+  "pages/obstetrics.html",
   "pages/pals.html",
   "pages/pepp.html",
   "pages/ppet.html",
@@ -176,4 +176,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "e3cb958bff";
+self.__PRECACHE_VERSION = "ad02a08ba0";
