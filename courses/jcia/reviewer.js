@@ -115,10 +115,21 @@
       body.className = 'module-body';
       if (n === headings.length - 1) body.append(makeQuiz(track));
       else {
-        [track.goals,track.bundles,track.standards,reporting][n].forEach(([title,copy]) => {
+        [track.goals,track.bundles,track.standards,reporting][n].forEach(([title,copy,art]) => {
           const lesson = el('section');
           lesson.className = 'lesson';
-          lesson.append(el('h3',title),el('p',copy));
+          const heading = el('h3',title);
+          if (art) {
+            const icon = el('span');
+            const family = art.startsWith('ipsg-') ? 'ipsg-icon' : 'bundle-icon';
+            const artwork = art.replace(/^ipsg-/, '');
+            icon.className = family + ' ' + family + '--' + artwork;
+            if (id === 'ems' && family === 'ipsg-icon') icon.classList.add('ipsg-icon--ems');
+            icon.setAttribute('aria-hidden','true');
+            heading.className = 'bundle-heading';
+            heading.prepend(icon);
+          }
+          lesson.append(heading,el('p',copy));
           body.append(lesson);
         });
       }

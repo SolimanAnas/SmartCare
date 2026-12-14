@@ -64,6 +64,9 @@ CORE_FILES = [
     "courses/jcia/hospital-ipsg-reference.webp",
     "courses/jcia/ems-ipsg-reference.webp",
     "courses/jcia/hospital-bundles-reference.webp",
+    "courses/jcia/hospital-bundle-icons.webp",
+    "courses/jcia/hospital-ipsg-icons.webp",
+    "courses/jcia/ems-ipsg-icons.webp",
     "icons/home/jcia.webp",
 ]
 

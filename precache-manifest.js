@@ -39,6 +39,9 @@ self.__PRECACHE = [
   "courses/jcia/hospital-ipsg-reference.webp",
   "courses/jcia/ems-ipsg-reference.webp",
   "courses/jcia/hospital-bundles-reference.webp",
+  "courses/jcia/hospital-bundle-icons.webp",
+  "courses/jcia/hospital-ipsg-icons.webp",
+  "courses/jcia/ems-ipsg-icons.webp",
   "icons/home/jcia.webp",
   "chapters/c-index.html",
   "chapters/c0.html",
@@ -184,4 +187,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "cce6ee7228";
+self.__PRECACHE_VERSION = "bcd14a9cdf";

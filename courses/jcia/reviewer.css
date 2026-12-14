@@ -30,3 +30,22 @@ fieldset{border:1px solid var(--line);border-radius:.7rem;margin:0 0 1rem;paddin
 
 .infographic{padding:0 .75rem .75rem}.infographic:not([open]){padding-bottom:0}.infographic summary{padding-inline:.25rem}
 .infographic p{margin-top:.65rem}.infographic img{display:block;width:100%;height:auto;margin-bottom:.5rem}
+
+.bundle-heading{display:flex;align-items:center;gap:.65rem}
+.bundle-icon,.ipsg-icon{width:3.5rem;height:3.5rem;flex:none;border-radius:.55rem;background-repeat:no-repeat}
+.bundle-icon{background-image:url(hospital-bundle-icons.webp);background-size:200% 200%}
+.ipsg-icon{background-image:url(hospital-ipsg-icons.webp);background-size:300% 200%}
+.ipsg-icon--ems{background-image:url(ems-ipsg-icons.webp)}
+.ipsg-icon--identity{background-position:0% 0%}
+.ipsg-icon--communication{background-position:50% 0%}
+.ipsg-icon--medication{background-position:100% 0%}
+.ipsg-icon--procedure{background-position:0% 100%}
+.ipsg-icon--infection{background-position:50% 100%}
+.ipsg-icon--falls{background-position:100% 100%}
+.ipsg-icon--ems.ipsg-icon--infection{background-position:0% 100%}
+.ipsg-icon--ems.ipsg-icon--falls{background-position:50% 100%}
+.ipsg-icon--ems.ipsg-icon--vehicle{background-position:100% 100%}
+.bundle-icon--cauti{background-position:0% 0%}
+.bundle-icon--clabsi{background-position:100% 0%}
+.bundle-icon--ventilator{background-position:0% 100%}
+.bundle-icon--ssi{background-position:100% 100%}

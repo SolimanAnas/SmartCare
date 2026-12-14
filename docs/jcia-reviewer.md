@@ -6,7 +6,7 @@ Each track starts with International Patient Safety Goals, then Infection Preven
 
 Each track has its own supplied infographic. The hospital illustration is set apart as an earlier numbering reference. The current 8th-edition hospital text treats falls under AOP.02.00. Medical transport falls and vehicle safety retain the transport edition's numbering. Examples are fictional and source organization procedures, mastheads, documents and contacts are not shipped. Public references are linked in each track. The artwork is illustrative and conveys no certification or endorsement. Obtain clinical or quality review before public release.
 
-The supplied hospital bundles infographic is captioned as a study aid, with the VAP/VAE distinction and patient-specific applicability called out.
+The four hospital bundle headings use a single supplied sprite sheet: CAUTI top-left, CLABSI top-right, VAP/VAE bottom-left and SSI bottom-right. The supplied Hospital IPSG sprite illustrates goals 1–5; the falls icon appears under Assessment of Patients, outside IPSG. The EMS sheet separately illustrates goals 1–3 and 5–7; the non-applicable surgical goal has no illustration. Labels remain real text. The supplied hospital bundles infographic is captioned as a study aid, with the VAP/VAE distinction and patient-specific applicability called out.
 
 The new files and icon are explicitly added to the generated service-worker manifest. Regenerate using `python3 scripts/build_precache.py`.
 

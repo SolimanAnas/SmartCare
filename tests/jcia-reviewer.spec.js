@@ -22,17 +22,48 @@ test('home opens the required setting selector; modules and progress stay track-
   await expect(page.locator('#progress')).toContainText('1 of 5');
   await page.getByText('2. Infection Prevention Bundles', { exact: true }).click();
   await expect(page.getByText('Ventilated transfer and respiratory precautions')).toBeVisible();
+  await expect(page.locator('.bundle-icon')).toHaveCount(0);
+  await expect(page.locator('.ipsg-icon--ems')).toHaveCount(6);
+  await expect(page.getByRole('heading', { name: /IPSG 4 · Surgery/ }).locator('.ipsg-icon')).toHaveCount(0);
+  for (const [title, position] of [[/IPSG 5 · Infection/, '0% 100%'], [/IPSG 6 · Falls/, '50% 100%'], [/IPSG 7 · Vehicle/, '100% 100%']]) {
+    const icon = page.getByRole('heading', { name: title }).locator('.ipsg-icon--ems');
+    await expect(icon).toHaveCSS('background-position',position);
+    await expect(icon).toHaveCSS('background-image',/ems-ipsg-icons\.webp/);
+  }
   await page.getByRole('button', { name: 'Change setting' }).click();
   await page.getByRole('button', { name: /In-Hospital/ }).click();
   await expect(page.locator('#progress')).toContainText('0 of 5');
   await expect(page.getByText('IPSG 7 · Vehicle and equipment safety')).toHaveCount(0);
+  const goals = page.locator('#modules > details').nth(0);
+  const positions = ['0% 0%', '50% 0%', '100% 0%', '0% 100%', '50% 100%'];
+  await expect(goals.locator('.ipsg-icon')).toHaveCount(5);
+  for (const [n, position] of positions.entries()) {
+    await expect(goals.locator('.ipsg-icon').nth(n)).toHaveCSS('background-position', position);
+  }
+  const standards = page.locator('#modules > details').nth(2);
+  await standards.locator('summary').click();
+  await expect(standards.locator('.ipsg-icon--falls')).toHaveCSS('background-position','100% 100%');
+
   await page.getByText(/View hospital infographic/).click();
   await expect(page.getByText(/falls are taught under AOP.02.00/)).toBeVisible();
   await expect(page.getByRole('img', { name: /Earlier infographic/ })).toBeVisible();
   await page.getByText('2. Infection Prevention Bundles', { exact: true }).click();
-  for (const name of [/^CAUTI/, /^CLABSI/, /^VAP \/ VAE/, /^SSI/]) {
-    await expect(page.getByRole('heading', { name })).toBeVisible();
+  for (const [name, position] of [
+    [/^CAUTI/, '0% 0%'], [/^CLABSI/, '100% 0%'],
+    [/^VAP \/ VAE/, '0% 100%'], [/^SSI/, '100% 100%'],
+  ]) {
+    const heading = page.getByRole('heading', { name });
+    await expect(heading).toBeVisible();
+    const icon = heading.locator('.bundle-icon');
+    await expect(icon).toHaveCSS('background-position', position);
+    await expect(icon).toHaveAttribute('aria-hidden', 'true');
   }
+  expect(await page.evaluate(async () => {
+    const icon = new Image();
+    icon.src = new URL('hospital-bundle-icons.webp',location.href).href;
+    await icon.decode();
+    return icon.naturalWidth === icon.naturalHeight;
+  })).toBe(true);
   await page.getByText('View hospital infection prevention bundles infographic', { exact: true }).click();
   await expect(page.getByText(/VAE is a separate surveillance definition/)).toBeVisible();
   await expect(page.getByRole('img', { name: /Infographic reviewing prevention measures/ })).toBeVisible();
