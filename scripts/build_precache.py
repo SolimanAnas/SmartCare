@@ -68,6 +68,13 @@ CORE_FILES = [
     "courses/jcia/hospital-ipsg-icons.webp",
     "courses/jcia/ems-ipsg-icons.webp",
     "courses/jcia/governance-icons.webp",
+    "courses/jcia/handouts/high-alert-lasa-preview.webp",
+    "courses/jcia/handouts/high-alert-lasa.jpg",
+    "courses/jcia/handouts/hospital-hai-study-handout.svg",
+    "courses/jcia/handouts/hospital-infection-prevention-bundles.jpg",
+    "courses/jcia/handouts/prehospital-ipsg.jpg",
+    "courses/jcia/handouts/structured-handoffs-preview.webp",
+    "courses/jcia/handouts/structured-handoffs.jpg",
     "icons/home/jcia.webp",
 ]
 

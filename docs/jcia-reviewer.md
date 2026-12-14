@@ -15,3 +15,9 @@ The new files and icon are explicitly added to the generated service-worker mani
 Tests: `npx playwright test tests/jcia-reviewer.spec.js` covers mobile navigation, module order, track-specific reference material, local progress and offline reload.
 
 The mobile layout uses larger responsive illustration cells and distinct lesson cards. Narrow-screen regression coverage verifies an 80 px minimum icon and no horizontal overflow.
+
+## Downloadable handouts
+
+Each handout has a Download link beneath its preview. The Prehospital IPSG poster is in the EMS track; the hospital overview and revised HAI study handout are in the Hospital track. The structured handoffs and high-alert medication posters appear under Goals 2 and 3 in both tracks. The four original JPGs download at 1536 × 2048 without recompression; the revised HAI handout is scalable SVG. Handouts and previews are included in the offline manifest.
+
+These handouts are independent study aids, not universal protocols. The revised HAI handout follows SHEA guidance against routine oral chlorhexidine for adult VAP prevention. The communication and medication handouts link to AHRQ and ISMP and note where approved local policies apply.

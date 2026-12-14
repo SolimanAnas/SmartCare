@@ -43,6 +43,13 @@ self.__PRECACHE = [
   "courses/jcia/hospital-ipsg-icons.webp",
   "courses/jcia/ems-ipsg-icons.webp",
   "courses/jcia/governance-icons.webp",
+  "courses/jcia/handouts/high-alert-lasa-preview.webp",
+  "courses/jcia/handouts/high-alert-lasa.jpg",
+  "courses/jcia/handouts/hospital-hai-study-handout.svg",
+  "courses/jcia/handouts/hospital-infection-prevention-bundles.jpg",
+  "courses/jcia/handouts/prehospital-ipsg.jpg",
+  "courses/jcia/handouts/structured-handoffs-preview.webp",
+  "courses/jcia/handouts/structured-handoffs.jpg",
   "icons/home/jcia.webp",
   "chapters/c-index.html",
   "chapters/c0.html",
@@ -188,4 +195,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "511e69f28b";
+self.__PRECACHE_VERSION = "40fca7fc7e";
