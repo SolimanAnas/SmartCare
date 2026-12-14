@@ -9,6 +9,12 @@
 </p>
 
 <p align="center">
+  <img src="images/screenshots/phone-ecg.png" alt="SmartCare ECG trainer with a rhythm strip and interpretation controls" width="280" />
+  &nbsp;&nbsp;
+  <img src="images/screenshots/phone-flashcards.png" alt="SmartCare mobile flashcard with a self-assessment prompt" width="280" />
+</p>
+
+<p align="center">
   <strong>A secure, offline-first Progressive Web Application for healthcare professionals.</strong><br/>
   Study guidelines, practice flashcards, take quizzes, and simulate ECG rhythms — all without an internet connection.
 </p>
