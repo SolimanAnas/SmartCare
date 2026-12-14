@@ -1,5 +1,9 @@
-:root{color-scheme:light;--bg:#eef4f5;--card:#fff;--ink:#142b38;--muted:#405863;--line:#c7d9de;--accent:#08675c;--tint:#e4f2ed;--focus:#1359a7}
-:root:is([data-theme="dark"],[data-theme="amoled"],[data-theme="black"]){color-scheme:dark;--bg:#101c23;--card:#172830;--ink:#f3f9fa;--muted:#b1c8d1;--line:#36535e;--accent:#81dac6;--tint:#183b35;--focus:#9ecbff}
+/* Keep the same five palettes as SmartCare's shared theme preference. */
+:root{color-scheme:light;--bg:#e0f2fe;--card:#fff;--ink:#1a2a3a;--muted:#475569;--line:#bdd5e8;--accent:#0056b3;--tint:#e8f3fd;--focus:#0056b3;--lesson-surface:#f4faff;--module-surface:#e8f3fd}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101c23;--card:#172830;--ink:#f3f9fa;--muted:#b1c8d1;--line:#36535e;--accent:#81dac6;--tint:#183b35;--focus:#9ecbff;--lesson-surface:#1c313b;--module-surface:#203941}
+:root[data-theme="amoled"]{color-scheme:dark;--bg:#000;--card:#0d0f12;--ink:#e8f4fd;--muted:#9fb3c8;--line:#293440;--accent:#60dcf2;--tint:#09252c;--focus:#60dcf2;--lesson-surface:#14181c;--module-surface:#182027}
+:root[data-theme="sepia"]{--bg:#f4e4c1;--card:#fffaf0;--ink:#4a3c2c;--muted:#6b5a45;--line:#d7c4a8;--accent:#6c4c32;--tint:#f3e6d0;--focus:#6c4c32;--lesson-surface:#fff6e5;--module-surface:#f4e8d2}
+:root[data-theme="forest"]{--bg:#dae9d3;--card:#f0f7e8;--ink:#19392b;--muted:#3b5446;--line:#b1cbb0;--accent:#245f41;--tint:#deeed9;--focus:#245f41;--lesson-surface:#ecf5e7;--module-surface:#dfeeda}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.55 Inter,system-ui,sans-serif}
 [hidden]{display:none!important}
@@ -28,8 +32,6 @@ fieldset{border:1px solid var(--line);border-radius:.7rem;margin:0 0 1rem;paddin
 .feedback{padding:.5rem .7rem;background:var(--tint);border-radius:.5rem}.source-list{padding-inline-start:1.35rem}
 @media(max-width:350px){.hero{gap:.65rem}.track-header{align-items:flex-start}}
 
-.infographic{padding:0 .75rem .75rem}.infographic:not([open]){padding-bottom:0}.infographic summary{padding-inline:.25rem}
-.infographic p{margin-top:.65rem}.infographic img{display:block;width:100%;height:auto;margin-bottom:.5rem}
 
 .bundle-heading{display:flex;align-items:center;gap:.65rem}
 .bundle-icon,.ipsg-icon,.governance-icon{width:3.5rem;height:3.5rem;flex:none;border-radius:.55rem;background-repeat:no-repeat}
@@ -59,8 +61,6 @@ fieldset{border:1px solid var(--line);border-radius:.7rem;margin:0 0 1rem;paddin
 .governance-icon--training{background-position:100% 100%}
 
 /* Make the supplied art a visual landmark without changing lesson order. */
-:root{--lesson-surface:#f3f8f8;--module-surface:#e7f2f2}
-:root:is([data-theme="dark"],[data-theme="amoled"],[data-theme="black"]){--lesson-surface:#1c313b;--module-surface:#203941}
 #selector .choices{margin-top:1rem}
 #selector .choice{position:relative;min-height:7rem;padding:1rem 3rem 1rem 1rem;border-inline-start:4px solid var(--accent)}
 #selector .choice::after{content:"";position:absolute;right:1.2rem;top:50%;width:.55rem;height:.55rem;border:solid var(--accent);border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
@@ -80,7 +80,37 @@ fieldset{border:1px solid var(--line);border-radius:.7rem;margin:0 0 1rem;paddin
   .lesson,.lesson+.lesson{padding:.75rem}
 }
 
-.infographic a.download-handout{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.65rem .85rem;margin-top:.85rem;border-radius:.65rem;border:1px solid currentColor;font-weight:700;text-align:center;text-decoration:none}
-.infographic a.download-handout:hover{text-decoration:underline}
-.infographic a.download-handout:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.infographic a.handout-evidence{display:block;margin-top:.6rem}
+
+/* Posters are the primary entry point within each clinical setting. */
+.poster-library{margin-top:1.2rem}
+.poster-library-heading{display:flex;align-items:end;justify-content:space-between;gap:.7rem;flex-wrap:wrap}
+.poster-library-heading .eyebrow{margin:0 0 .2rem}
+.poster-library-heading h2{font-size:clamp(1.55rem,6vw,2rem)}
+.lessons-jump{display:inline-flex;align-items:center;min-height:44px;font-size:.85rem;font-weight:700;white-space:nowrap}
+.poster-intro{font-size:.9rem;color:var(--muted);margin:.45rem 0 .9rem}
+.poster-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.65rem,2.5vw,1rem)}
+.poster-card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:.85rem;display:flex;flex-direction:column;box-shadow:0 .3rem .8rem #142b3812}
+.poster-preview{display:block;background:var(--tint);border-radius:.8rem .8rem 0 0;overflow:hidden}
+.poster-preview img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:contain}
+.poster-body{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:.65rem;gap:.45rem}
+.poster-body h3{font-size:clamp(.91rem,3.5vw,1.08rem);text-wrap:pretty;margin-bottom:auto}
+.poster-tag{font-size:.68rem;color:var(--muted);font-weight:700}
+.download-handout{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border:1px solid var(--accent);border-radius:.55rem;background:var(--tint);font-size:.9rem;font-weight:750;text-decoration:none}
+.download-handout:hover{text-decoration:underline}
+.poster-note{background:none;border:0;border-radius:0;width:100%;margin:0;font-size:.84rem;color:var(--muted)}
+.poster-note summary{font-weight:650;padding:.2rem 0;min-height:44px;line-height:2.1}
+.poster-note[open]>summary{border-bottom:1px solid var(--line)}
+.poster-note p{margin:.4rem 0}
+.lesson-library{margin-top:1.85rem}
+#lessons-title{scroll-margin-top:1rem}
+@media(min-width:670px){.poster-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+@media(max-width:669px){
+  .has-track .top{margin-bottom:.4rem}
+  .has-track .hero{padding:.6rem .8rem;margin-bottom:.8rem;border-top-width:2px;gap:.65rem}
+  .has-track .hero img{width:2.4rem}
+  .has-track .hero h1{font-size:1.16rem}
+  .has-track .hero p{display:none}
+  .has-track .track-header .eyebrow{margin:0 0 .2rem}
+  .has-track .poster-library{margin-top:.8rem}
+}

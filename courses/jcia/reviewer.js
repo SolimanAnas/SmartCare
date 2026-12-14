@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const {tracks,references,reporting} = window.JciaContent;
-  window.SmartTheme?.init();
+  const shell = document.getElementById('main');
   const selector = document.getElementById('selector');
   const curriculum = document.getElementById('curriculum');
   const modules = document.getElementById('modules');
@@ -65,42 +65,58 @@
     return wrap;
   }
   function infographic(title, note, src, alt, handout, source) {
-    const detail = el('details');
-    detail.className = 'infographic';
-    detail.append(el('summary',title),el('p',note));
+    const card = el('article');
+    card.className = 'poster-card';
+    const file = handout ? 'handouts/' + handout : src;
+    const view = el('a');
+    view.className = 'poster-preview';
+    view.href = file;
+    view.target = '_blank';
+    view.rel = 'noopener noreferrer';
+    view.setAttribute('aria-label', 'View full-size poster: ' + title + ' (new tab)');
     const img = el('img');
     img.src = src;
     img.alt = alt;
+    img.width = 1536;
+    img.height = 2048;
     img.loading = 'lazy';
-    const link = el('a','Open full-size infographic');
-    link.href = img.src;
-    detail.append(img);
-    if (handout) {
-      const download = el('a','Download');
-      download.className = 'download-handout';
-      download.href = 'handouts/' + handout;
-      download.download = handout;
-      download.setAttribute('aria-label', 'Download ' + title.replace(/^View /, ''));
-      detail.append(download);
-    } else {
-      detail.append(link);
+    img.decoding = 'async';
+    view.append(img);
+    const body = el('div');
+    body.className = 'poster-body';
+    const heading = el('h3',title);
+    if (!handout) {
+      const tag = el('span','Earlier numbering');
+      tag.className = 'poster-tag';
+      body.append(tag);
     }
+    body.append(heading);
+    const dl = el('a','Download');
+    dl.className = 'download-handout';
+    dl.href = file;
+    dl.download = handout || src;
+    dl.setAttribute('aria-label','Download ' + title);
+    body.append(dl);
+    const notes = el('details');
+    notes.className = 'poster-note';
+    notes.append(el('summary','Study notes'),el('p',note));
     if (source) {
-      const evidence = el('a', source[0]);
+      const evidence = el('a',source[0]);
       evidence.href = source[1];
-      evidence.className = 'handout-evidence';
-      detail.append(evidence);
+      notes.append(evidence);
     }
-    return detail;
+    body.append(notes);
+    card.append(view,body);
+    return card;
   }
   function ipsgReference(id) {
     return id === 'hospital' ? infographic(
-      'View hospital infographic · older goal numbering',
-      'The supplied infographic uses earlier six-goal numbering. In the hospital 8th edition, falls are taught under AOP.02.00. Use the current lessons above for numbering and follow local policy for handovers, medication checks and fall precautions.',
+      'Hospital patient safety goals',
+      'The supplied infographic uses earlier six-goal numbering. In the hospital 8th edition, falls are taught under AOP.02.00. Use the current lessons below for numbering and follow local policy for handovers, medication checks and fall precautions.',
       'hospital-ipsg-reference.webp',
       'Earlier infographic illustrating patient identification, communication, medication safety, procedural safety, infection prevention and falls.'
     ) : infographic(
-      'View Prehospital / EMS infographic',
+      'EMS patient safety goals',
       'This transport illustration omits surgical IPSG 4, which is not applicable in the cited transport edition. Follow your service’s approved identifiers, handover format, medication safeguards and fall tools. These examples are not universal requirements.',
       'ems-ipsg-reference.webp',
       'Prehospital infographic illustrating patient identification, handovers, medication safety, infection prevention, falls, and vehicle safety.',
@@ -109,7 +125,7 @@
   }
   function bundlesReference() {
     return infographic(
-      'View hospital infection prevention bundles infographic',
+      'Infection prevention bundles',
       'Study aid, not a procedure checklist. VAP means ventilator-associated pneumonia; VAE is a separate surveillance definition. Positioning, sedation or breathing trials, suctioning and antiseptic use depend on the patient, device and approved unit protocols.',
       'hospital-bundles-reference.webp',
       'Infographic reviewing prevention measures for urinary catheter infections, central line infections, ventilator-associated complications and surgical site infections.',
@@ -118,7 +134,7 @@
   }
   function detailedBundlesReference() {
     return infographic(
-      'View detailed hospital HAI study handout',
+      'Detailed hospital HAI handout',
       'Revised educational handout, not an accreditation checklist or a bedside protocol. Routine chlorhexidine oral care is not recommended for adult VAP prevention; this is distinct from skin antisepsis.',
       'handouts/hospital-hai-study-handout.svg',
       'Detailed hospital study handout on CLABSI, CAUTI, VAP and VAE, and surgical site infection prevention.',
@@ -128,7 +144,7 @@
   }
   function goalHandout(art) {
     if (art === 'ipsg-communication') return infographic(
-      'View transfer of care and structured handoffs infographic',
+      'Structured handoffs',
       'Illustrated study aid. SBAR is one option, not a universal requirement. Use the format, read-back process and documentation required by your service or facility, and confirm who assumes responsibility.',
       'handouts/structured-handoffs-preview.webp',
       'Infographic about SBAR, transitions of care, read-back and transfer documentation.',
@@ -136,7 +152,7 @@
       ['Evidence: AHRQ TeamSTEPPS communication tools', 'https://www.ahrq.gov/teamstepps-program/curriculum/communication/overview/index.html']
     );
     if (art === 'ipsg-medication') return infographic(
-      'View high-alert medications and LASA safety infographic',
+      'High-alert meds & LASA',
       'Illustrated study aid. Use your organization’s high-alert and look-alike/sound-alike lists. Independent double-checks are a targeted safeguard for selected high-risk processes, not a universal requirement for every dose.',
       'handouts/high-alert-lasa-preview.webp',
       'Infographic about high-alert and look-alike/sound-alike medication safeguards.',
@@ -153,6 +169,10 @@
     const refresh = () => { progress.textContent = done.size + ' of ' + headings.length + ' modules marked reviewed on this device'; };
     trackTitle.textContent = track.title;
     document.getElementById('track-description').textContent = track.description;
+    const posters = id === 'hospital' ? [bundlesReference(), ipsgReference(id)] : [ipsgReference(id)];
+    posters.push(goalHandout('ipsg-communication'), goalHandout('ipsg-medication'));
+    if (id === 'hospital') posters.push(detailedBundlesReference());
+    document.getElementById('poster-grid').replaceChildren(...posters);
     modules.replaceChildren();
     headings.forEach((heading,n) => {
       const detail = el('details');
@@ -179,14 +199,8 @@
           }
           lesson.append(heading,el('p',copy));
           body.append(lesson);
-          if (n === 0) {
-            const handout = goalHandout(art);
-            if (handout) body.append(handout);
-          }
         });
       }
-      if (n === 0) body.append(ipsgReference(id));
-      if (n === 1 && id === 'hospital') body.append(bundlesReference(), detailedBundlesReference());
       const button = el('button','Mark reviewed');
       button.type = 'button';
       button.className = 'complete';
@@ -205,6 +219,7 @@
     refresh();
     selector.hidden = true;
     curriculum.hidden = false;
+    shell.classList.add('has-track');
     trackTitle.focus();
   }
   for (const button of selector.querySelectorAll('[data-track]')) {
@@ -212,6 +227,7 @@
   }
   document.getElementById('switch-track').addEventListener('click',() => {
     curriculum.hidden = true;
+    shell.classList.remove('has-track');
     selector.hidden = false;
     document.getElementById('selector-title').focus();
   });

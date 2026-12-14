@@ -61,6 +61,7 @@ CORE_FILES = [
     "courses/jcia/reviewer.css",
     "courses/jcia/content.js",
     "courses/jcia/reviewer.js",
+    "courses/jcia/theme-init.js",
     "courses/jcia/hospital-ipsg-reference.webp",
     "courses/jcia/ems-ipsg-reference.webp",
     "courses/jcia/hospital-bundles-reference.webp",

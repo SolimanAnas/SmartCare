@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -7,9 +7,10 @@
   <meta name="description" content="An independent patient-safety refresher with separate prehospital and hospital learning tracks.">
   <title>JCIA: Patient Safety · SmartCare</title>
   <link rel="icon" href="../../favicon.ico">
+  <script src="../../src/theme.js"></script>
+  <script src="theme-init.js"></script>
   <link rel="stylesheet" href="../../fonts/fonts.css">
   <link rel="stylesheet" href="reviewer.css">
-  <script src="../../src/theme.js"></script>
   <script src="content.js" defer></script>
   <script src="reviewer.js" defer></script>
 </head>
@@ -35,9 +36,20 @@
     </section>
     <section id="curriculum" hidden aria-labelledby="track-title">
       <div class="track-header"><div><p class="eyebrow">Your learning track</p><h2 id="track-title" tabindex="-1"></h2></div><button type="button" id="switch-track">Change setting</button></div>
-      <p id="track-description"></p>
-      <p id="progress" role="status" aria-live="polite"></p>
-      <div id="modules"></div>
+      <section class="poster-library" aria-labelledby="posters-title">
+        <div class="poster-library-heading">
+          <div><p class="eyebrow">At a glance</p><h2 id="posters-title">Study posters</h2></div>
+          <a class="lessons-jump" href="#lessons-title">Jump to lessons ↓</a>
+        </div>
+        <p class="poster-intro">Tap a poster to enlarge it, or download it to keep. Independent study aids; follow local protocols.</p>
+        <div class="poster-grid" id="poster-grid"></div>
+      </section>
+      <section class="lesson-library" aria-labelledby="lessons-title">
+        <h2 id="lessons-title" tabindex="-1">Lessons &amp; practice</h2>
+        <p id="track-description"></p>
+        <p id="progress" role="status" aria-live="polite"></p>
+        <div id="modules"></div>
+      </section>
     </section>
     <aside class="disclaimer"><strong>Independent learning resource.</strong> SmartCare is not accredited or endorsed by JCI. This is not an accreditation checklist, treatment protocol or substitute for local policy. Practice cases are fictional; do not enter patient details.</aside>
   </main>

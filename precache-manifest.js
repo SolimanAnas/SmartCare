@@ -36,6 +36,7 @@ self.__PRECACHE = [
   "courses/jcia/reviewer.css",
   "courses/jcia/content.js",
   "courses/jcia/reviewer.js",
+  "courses/jcia/theme-init.js",
   "courses/jcia/hospital-ipsg-reference.webp",
   "courses/jcia/ems-ipsg-reference.webp",
   "courses/jcia/hospital-bundles-reference.webp",
@@ -195,4 +196,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "40fca7fc7e";
+self.__PRECACHE_VERSION = "6af7a5316b";

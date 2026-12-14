@@ -15,8 +15,8 @@ test('home opens the required setting selector; modules and progress stay track-
   await expect(page.locator('#modules > details > summary').nth(0)).toHaveText('1. International Patient Safety Goals (IPSG)');
   await expect(page.locator('#modules > details > summary').nth(1)).toHaveText('2. Infection Prevention Bundles');
   await expect(page.getByText('IPSG 7 · Vehicle and equipment safety')).toBeVisible();
-  await expect(page.getByText(/View hospital infographic/)).toHaveCount(0);
-  await page.getByText('View Prehospital / EMS infographic', { exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Hospital patient safety goals' })).toHaveCount(0);
+  await expect(page.locator('#poster-grid .poster-card')).toHaveCount(3);
   await expect(page.getByRole('img', { name: /Prehospital infographic/ })).toBeVisible();
   await page.getByRole('button', { name: 'Mark module 1 reviewed' }).click();
   await expect(page.locator('#progress')).toContainText('1 of 5');
@@ -44,7 +44,8 @@ test('home opens the required setting selector; modules and progress stay track-
   await standards.locator('summary').click();
   await expect(standards.locator('.ipsg-icon--falls')).toHaveCSS('background-position','100% 100%');
 
-  await page.getByText(/View hospital infographic/).click();
+  const hospitalPoster = page.locator('.poster-card').filter({ has: page.getByRole('heading', { name: 'Hospital patient safety goals' }) });
+  await hospitalPoster.getByText('Study notes', { exact: true }).click();
   await expect(page.getByText(/falls are taught under AOP.02.00/)).toBeVisible();
   await expect(page.getByRole('img', { name: /Earlier infographic/ })).toBeVisible();
   await page.getByText('2. Infection Prevention Bundles', { exact: true }).click();
@@ -64,7 +65,8 @@ test('home opens the required setting selector; modules and progress stay track-
     await icon.decode();
     return icon.naturalWidth === icon.naturalHeight;
   })).toBe(true);
-  await page.getByText('View hospital infection prevention bundles infographic', { exact: true }).click();
+  const bundlesPoster = page.locator('.poster-card').filter({ has: page.getByRole('heading', { name: 'Infection prevention bundles', exact: true }) });
+  await bundlesPoster.getByText('Study notes', { exact: true }).click();
   await expect(page.getByText(/VAE is a separate surveillance definition/)).toBeVisible();
   await expect(page.getByRole('img', { name: /Infographic reviewing prevention measures/ })).toBeVisible();
   await page.getByText('4. Incident Reporting', { exact: true }).click();
@@ -110,16 +112,17 @@ test('large lesson art fits narrow mobile screens', async ({ page }) => {
   }
 });
 
-test('full-resolution handouts download from the relevant lessons', async ({ page }) => {
+test('full-resolution handouts download from the poster gallery without expanding lessons', async ({ page }) => {
   await page.goto('/courses/jcia/index.html');
   const handouts = [
-    ['ems', 'View Prehospital / EMS infographic', 'prehospital-ipsg.jpg'],
-    ['ems', 'View transfer of care and structured handoffs infographic', 'structured-handoffs.jpg'],
-    ['ems', 'View high-alert medications and LASA safety infographic', 'high-alert-lasa.jpg'],
-    ['hospital', 'View transfer of care and structured handoffs infographic', 'structured-handoffs.jpg'],
-    ['hospital', 'View high-alert medications and LASA safety infographic', 'high-alert-lasa.jpg'],
-    ['hospital', 'View hospital infection prevention bundles infographic', 'hospital-infection-prevention-bundles.jpg'],
-    ['hospital', 'View detailed hospital HAI study handout', 'hospital-hai-study-handout.svg'],
+    ['ems', 'EMS patient safety goals', 'prehospital-ipsg.jpg'],
+    ['ems', 'Structured handoffs', 'structured-handoffs.jpg'],
+    ['ems', 'High-alert meds & LASA', 'high-alert-lasa.jpg'],
+    ['hospital', 'Structured handoffs', 'structured-handoffs.jpg'],
+    ['hospital', 'High-alert meds & LASA', 'high-alert-lasa.jpg'],
+    ['hospital', 'Hospital patient safety goals', 'hospital-ipsg-reference.webp'],
+    ['hospital', 'Infection prevention bundles', 'hospital-infection-prevention-bundles.jpg'],
+    ['hospital', 'Detailed hospital HAI handout', 'hospital-hai-study-handout.svg'],
   ];
   let current = null;
   for (const [track, caption, filename] of handouts) {
@@ -128,17 +131,30 @@ test('full-resolution handouts download from the relevant lessons', async ({ pag
       await page.locator('[data-track="' + track + '"]').click();
       current = track;
     }
-    if (filename.startsWith('hospital-infection')) {
-      await page.getByText('2. Infection Prevention Bundles', { exact: true }).click();
-    }
-    const summary = page.getByText(caption, { exact: true });
-    await summary.click();
-    const downloadControl = summary.locator('..').getByRole('link', { name: /^Download / });
+    const card = page.locator('#poster-grid .poster-card').filter({ has: page.getByRole('heading', { name: caption, exact: true }) });
+    const downloadControl = card.getByRole('link', { name: /^Download / });
+    await expect(downloadControl).toBeVisible();
+    await expect(downloadControl).toHaveText('Download');
+    await expect(page.locator('#modules .download-handout')).toHaveCount(0);
     await expect(downloadControl).toHaveAttribute('download', filename);
     const ready = page.waitForEvent('download');
     await downloadControl.click();
     const download = await ready;
     expect(download.suggestedFilename()).toBe(filename);
     expect(await download.failure()).toBeNull();
+  }
+});
+
+test('the gallery follows all five saved SmartCare themes', async ({ page }) => {
+  await page.goto('/');
+  const colors = { dark: 'rgb(16, 28, 35)', amoled: 'rgb(0, 0, 0)', light: 'rgb(224, 242, 254)', sepia: 'rgb(244, 228, 193)', forest: 'rgb(218, 233, 211)' };
+  for (const [theme, background] of Object.entries(colors)) {
+    await page.waitForFunction(value => window.SmartTheme?.set(value) === value, theme);
+    await page.getByRole('link', { name: /JCIA: Patient Safety/ }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await expect(page.locator('body')).toHaveCSS('background-color', background);
+    await page.getByRole('button', { name: /Prehospital \/ EMS/ }).click();
+    await expect(page.locator('#poster-grid .download-handout').first()).toHaveText('Download');
+    await page.getByRole('link', { name: 'Home' }).click();
   }
 });
