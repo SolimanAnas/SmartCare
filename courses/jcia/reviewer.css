@@ -32,7 +32,7 @@ fieldset{border:1px solid var(--line);border-radius:.7rem;margin:0 0 1rem;paddin
 .infographic p{margin-top:.65rem}.infographic img{display:block;width:100%;height:auto;margin-bottom:.5rem}
 
 .bundle-heading{display:flex;align-items:center;gap:.65rem}
-.bundle-icon,.ipsg-icon{width:3.5rem;height:3.5rem;flex:none;border-radius:.55rem;background-repeat:no-repeat}
+.bundle-icon,.ipsg-icon,.governance-icon{width:3.5rem;height:3.5rem;flex:none;border-radius:.55rem;background-repeat:no-repeat}
 .bundle-icon{background-image:url(hospital-bundle-icons.webp);background-size:200% 200%}
 .ipsg-icon{background-image:url(hospital-ipsg-icons.webp);background-size:300% 200%}
 .ipsg-icon--ems{background-image:url(ems-ipsg-icons.webp)}
@@ -49,3 +49,11 @@ fieldset{border:1px solid var(--line);border-radius:.7rem;margin:0 0 1rem;paddin
 .bundle-icon--clabsi{background-position:100% 0%}
 .bundle-icon--ventilator{background-position:0% 100%}
 .bundle-icon--ssi{background-position:100% 100%}
+
+.governance-icon{background-image:url(governance-icons.webp);background-size:300% 200%}
+.governance-icon--near-miss{background-position:0% 0%}
+.governance-icon--adverse{background-position:50% 0%}
+.governance-icon--sentinel{background-position:100% 0%}
+.governance-icon--tracer{background-position:0% 100%}
+.governance-icon--capa{background-position:50% 100%}
+.governance-icon--training{background-position:100% 100%}

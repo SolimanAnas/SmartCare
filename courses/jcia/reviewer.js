@@ -121,8 +121,9 @@
           const heading = el('h3',title);
           if (art) {
             const icon = el('span');
-            const family = art.startsWith('ipsg-') ? 'ipsg-icon' : 'bundle-icon';
-            const artwork = art.replace(/^ipsg-/, '');
+            const family = art.startsWith('ipsg-') ? 'ipsg-icon' :
+              (art.startsWith('governance-') ? 'governance-icon' : 'bundle-icon');
+            const artwork = art.replace(/^(?:ipsg|governance)-/, '');
             icon.className = family + ' ' + family + '--' + artwork;
             if (id === 'ems' && family === 'ipsg-icon') icon.classList.add('ipsg-icon--ems');
             icon.setAttribute('aria-hidden','true');

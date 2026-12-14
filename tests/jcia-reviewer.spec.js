@@ -67,6 +67,14 @@ test('home opens the required setting selector; modules and progress stay track-
   await page.getByText('View hospital infection prevention bundles infographic', { exact: true }).click();
   await expect(page.getByText(/VAE is a separate surveillance definition/)).toBeVisible();
   await expect(page.getByRole('img', { name: /Infographic reviewing prevention measures/ })).toBeVisible();
+  await page.getByText('4. Incident Reporting', { exact: true }).click();
+  const governance = {
+    'near-miss':'0% 0%', adverse:'50% 0%', sentinel:'100% 0%',
+    tracer:'0% 100%', capa:'50% 100%', training:'100% 100%',
+  };
+  for (const [icon, position] of Object.entries(governance)) {
+    await expect(page.locator('.governance-icon--' + icon)).toHaveCSS('background-position',position);
+  }
   await page.getByText('5. Tracer Practice & Quiz', { exact: true }).click();
   const first = page.locator('#modules fieldset').first();
   await first.getByRole('radio', { name: 'Pause and reconcile through the approved process' }).check();

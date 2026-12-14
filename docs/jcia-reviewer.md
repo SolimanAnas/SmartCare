@@ -8,6 +8,8 @@ Each track has its own supplied infographic. The hospital illustration is set ap
 
 The four hospital bundle headings use a single supplied sprite sheet: CAUTI top-left, CLABSI top-right, VAP/VAE bottom-left and SSI bottom-right. The supplied Hospital IPSG sprite illustrates goals 1–5; the falls icon appears under Assessment of Patients, outside IPSG. The EMS sheet separately illustrates goals 1–3 and 5–7; the non-applicable surgical goal has no illustration. Labels remain real text. The supplied hospital bundles infographic is captioned as a study aid, with the VAP/VAE distinction and patient-specific applicability called out.
 
+Both tracks share the supplied governance sheet for the near-miss, adverse-event, sentinel-event, tracer, corrective/preventive action and staff-training lessons. Reporting deadlines and formal investigation thresholds follow local policy.
+
 The new files and icon are explicitly added to the generated service-worker manifest. Regenerate using `python3 scripts/build_precache.py`.
 
 Tests: `npx playwright test tests/jcia-reviewer.spec.js` covers mobile navigation, module order, track-specific reference material, local progress and offline reload.
