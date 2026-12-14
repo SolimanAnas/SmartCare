@@ -809,6 +809,7 @@
     "use strict";
 
     const COURSES = [
+        { id: 'jcia', shortTitle: 'JCIA', title: 'JCIA: Patient Safety', link: '../courses/jcia/index.html', icon: 'shield-check', count: 0, category: 'general' },
         { id: 'prometric', shortTitle: 'Prometric', title: 'Prometric Mock Exam',          link: '../src/prometric/exam.html', icon: 'clipboard-list',  count: 2779, category: 'general' },
         { id: 'itls',      shortTitle: 'ITLS',    title: 'International Trauma Life Support', link: '../courses/itls/index.html',  icon: 'bandage',        count: 455,  category: 'trauma' },
         { id: 'empact',    shortTitle: 'EMPACT',  title: 'Emergency Medical Patients: Assessment, Care & Transport', link: 'empact.html', icon: 'stethoscope', count: 50,   category: 'medical' },
@@ -854,6 +855,9 @@
         ecg: 'ecg', 'ecg-course': 'ecg'
     };
     function courseIcon(course) {
+        if (course.id === 'jcia') {
+            return '<img class="cc-img" src="../icons/home/jcia.webp" alt="" width="160" height="160" loading="lazy" decoding="async">';
+        }
         const key = COURSE_IMG[course.id];
         if (key) {
             return `<img class="cc-img" src="../icons/courses/thumb/${key}.png" alt="" loading="lazy" decoding="async" width="160" height="160">`;
