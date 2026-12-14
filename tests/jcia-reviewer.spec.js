@@ -96,3 +96,16 @@ test('the Courses catalog links to the reviewer and it reloads offline', async (
   await page.getByRole('button', { name: /Prehospital \/ EMS/ }).click();
   await expect(page.getByText('IPSG 7 · Vehicle and equipment safety')).toBeVisible();
 });
+
+test('large lesson art fits narrow mobile screens', async ({ page }) => {
+  for (const width of [320, 412]) {
+    await page.setViewportSize({ width, height: 820 });
+    await page.goto('/courses/jcia/index.html');
+    await page.getByRole('button', { name: /In-Hospital/ }).click();
+    await page.getByText('2. Infection Prevention Bundles', { exact: true }).click();
+    const icon = page.locator('.bundle-icon--cauti');
+    await expect(icon).toBeVisible();
+    expect((await icon.boundingBox()).width).toBeGreaterThanOrEqual(80);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});

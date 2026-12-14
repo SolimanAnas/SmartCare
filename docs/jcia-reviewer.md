@@ -13,3 +13,5 @@ Both tracks share the supplied governance sheet for the near-miss, adverse-event
 The new files and icon are explicitly added to the generated service-worker manifest. Regenerate using `python3 scripts/build_precache.py`.
 
 Tests: `npx playwright test tests/jcia-reviewer.spec.js` covers mobile navigation, module order, track-specific reference material, local progress and offline reload.
+
+The mobile layout uses larger responsive illustration cells and distinct lesson cards. Narrow-screen regression coverage verifies an 80 px minimum icon and no horizontal overflow.
