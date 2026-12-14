@@ -18,6 +18,8 @@ The mobile layout uses larger responsive illustration cells and distinct lesson 
 
 ## Downloadable handouts
 
-Each handout has a Download link beneath its preview. The Prehospital IPSG poster is in the EMS track; the hospital overview and revised HAI study handout are in the Hospital track. The structured handoffs and high-alert medication posters appear under Goals 2 and 3 in both tracks. The four original JPGs download at 1536 × 2048 without recompression; the revised HAI handout is scalable SVG. Handouts and previews are included in the offline manifest.
+Study posters are the first section after the setting choice. Tap an image to open it at full size, or use the visible Download link. Read Study notes for context and references. The Jump to lessons link goes straight to the unchanged curriculum and progress controls. The Prehospital IPSG poster is in the EMS track; the clearly labeled earlier-numbering Hospital IPSG poster, prevention overview and revised HAI study handout are in the Hospital track. The structured handoffs and high-alert medication posters appear in both galleries. The four original JPGs download at 1536 × 2048 without recompression; the revised HAI handout is scalable SVG. Handouts and previews are included in the offline manifest.
 
 These handouts are independent study aids, not universal protocols. The revised HAI handout follows SHEA guidance against routine oral chlorhexidine for adult VAP prevention. The communication and medication handouts link to AHRQ and ISMP and note where approved local policies apply.
+
+The reviewer uses SmartCare’s saved theme on entry: Dark, AMOLED, Light, Sepia, or Forest. The page, gallery, lesson cards, and controls follow that palette; original poster artwork and downloads are unchanged.
