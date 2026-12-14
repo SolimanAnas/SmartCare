@@ -57,6 +57,14 @@ CORE_FILES = [
     "courses/medical/data/bundle.js",
     "courses/mci/index.html",
     "courses/mci/data/bundle.js",
+    "courses/jcia/index.html",
+    "courses/jcia/reviewer.css",
+    "courses/jcia/content.js",
+    "courses/jcia/reviewer.js",
+    "courses/jcia/hospital-ipsg-reference.webp",
+    "courses/jcia/ems-ipsg-reference.webp",
+    "courses/jcia/hospital-bundles-reference.webp",
+    "icons/home/jcia.webp",
 ]
 
 GLOB_DIRS = [
