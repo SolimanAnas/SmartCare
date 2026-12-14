@@ -109,3 +109,36 @@ test('large lesson art fits narrow mobile screens', async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
+
+test('full-resolution handouts download from the relevant lessons', async ({ page }) => {
+  await page.goto('/courses/jcia/index.html');
+  const handouts = [
+    ['ems', 'View Prehospital / EMS infographic', 'prehospital-ipsg.jpg'],
+    ['ems', 'View transfer of care and structured handoffs infographic', 'structured-handoffs.jpg'],
+    ['ems', 'View high-alert medications and LASA safety infographic', 'high-alert-lasa.jpg'],
+    ['hospital', 'View transfer of care and structured handoffs infographic', 'structured-handoffs.jpg'],
+    ['hospital', 'View high-alert medications and LASA safety infographic', 'high-alert-lasa.jpg'],
+    ['hospital', 'View hospital infection prevention bundles infographic', 'hospital-infection-prevention-bundles.jpg'],
+    ['hospital', 'View detailed hospital HAI study handout', 'hospital-hai-study-handout.svg'],
+  ];
+  let current = null;
+  for (const [track, caption, filename] of handouts) {
+    if (track !== current) {
+      if (current) await page.getByRole('button', { name: 'Change setting' }).click();
+      await page.locator('[data-track="' + track + '"]').click();
+      current = track;
+    }
+    if (filename.startsWith('hospital-infection')) {
+      await page.getByText('2. Infection Prevention Bundles', { exact: true }).click();
+    }
+    const summary = page.getByText(caption, { exact: true });
+    await summary.click();
+    const downloadControl = summary.locator('..').getByRole('link', { name: /^Download / });
+    await expect(downloadControl).toHaveAttribute('download', filename);
+    const ready = page.waitForEvent('download');
+    await downloadControl.click();
+    const download = await ready;
+    expect(download.suggestedFilename()).toBe(filename);
+    expect(await download.failure()).toBeNull();
+  }
+});

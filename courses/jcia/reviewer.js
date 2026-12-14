@@ -64,7 +64,7 @@
     wrap.append(el('h3','Public references'),refs);
     return wrap;
   }
-  function infographic(title, note, src, alt) {
+  function infographic(title, note, src, alt, handout, source) {
     const detail = el('details');
     detail.className = 'infographic';
     detail.append(el('summary',title),el('p',note));
@@ -74,7 +74,23 @@
     img.loading = 'lazy';
     const link = el('a','Open full-size infographic');
     link.href = img.src;
-    detail.append(img,link);
+    detail.append(img);
+    if (handout) {
+      const download = el('a','Download');
+      download.className = 'download-handout';
+      download.href = 'handouts/' + handout;
+      download.download = handout;
+      download.setAttribute('aria-label', 'Download ' + title.replace(/^View /, ''));
+      detail.append(download);
+    } else {
+      detail.append(link);
+    }
+    if (source) {
+      const evidence = el('a', source[0]);
+      evidence.href = source[1];
+      evidence.className = 'handout-evidence';
+      detail.append(evidence);
+    }
     return detail;
   }
   function ipsgReference(id) {
@@ -87,7 +103,8 @@
       'View Prehospital / EMS infographic',
       'This transport illustration omits surgical IPSG 4, which is not applicable in the cited transport edition. Follow your service’s approved identifiers, handover format, medication safeguards and fall tools. These examples are not universal requirements.',
       'ems-ipsg-reference.webp',
-      'Prehospital infographic illustrating patient identification, handovers, medication safety, infection prevention, falls, and vehicle safety.'
+      'Prehospital infographic illustrating patient identification, handovers, medication safety, infection prevention, falls, and vehicle safety.',
+      'prehospital-ipsg.jpg'
     );
   }
   function bundlesReference() {
@@ -95,8 +112,38 @@
       'View hospital infection prevention bundles infographic',
       'Study aid, not a procedure checklist. VAP means ventilator-associated pneumonia; VAE is a separate surveillance definition. Positioning, sedation or breathing trials, suctioning and antiseptic use depend on the patient, device and approved unit protocols.',
       'hospital-bundles-reference.webp',
-      'Infographic reviewing prevention measures for urinary catheter infections, central line infections, ventilator-associated complications and surgical site infections.'
+      'Infographic reviewing prevention measures for urinary catheter infections, central line infections, ventilator-associated complications and surgical site infections.',
+      'hospital-infection-prevention-bundles.jpg'
     );
+  }
+  function detailedBundlesReference() {
+    return infographic(
+      'View detailed hospital HAI study handout',
+      'Revised educational handout, not an accreditation checklist or a bedside protocol. Routine chlorhexidine oral care is not recommended for adult VAP prevention; this is distinct from skin antisepsis.',
+      'handouts/hospital-hai-study-handout.svg',
+      'Detailed hospital study handout on CLABSI, CAUTI, VAP and VAE, and surgical site infection prevention.',
+      'hospital-hai-study-handout.svg',
+      ['Evidence: SHEA ventilator prevention guidance', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10903147/']
+    );
+  }
+  function goalHandout(art) {
+    if (art === 'ipsg-communication') return infographic(
+      'View transfer of care and structured handoffs infographic',
+      'Illustrated study aid. SBAR is one option, not a universal requirement. Use the format, read-back process and documentation required by your service or facility, and confirm who assumes responsibility.',
+      'handouts/structured-handoffs-preview.webp',
+      'Infographic about SBAR, transitions of care, read-back and transfer documentation.',
+      'structured-handoffs.jpg',
+      ['Evidence: AHRQ TeamSTEPPS communication tools', 'https://www.ahrq.gov/teamstepps-program/curriculum/communication/overview/index.html']
+    );
+    if (art === 'ipsg-medication') return infographic(
+      'View high-alert medications and LASA safety infographic',
+      'Illustrated study aid. Use your organization’s high-alert and look-alike/sound-alike lists. Independent double-checks are a targeted safeguard for selected high-risk processes, not a universal requirement for every dose.',
+      'handouts/high-alert-lasa-preview.webp',
+      'Infographic about high-alert and look-alike/sound-alike medication safeguards.',
+      'high-alert-lasa.jpg',
+      ['Evidence: ISMP high-alert medication list', 'https://www.ismp.org/system/files/resources/2024-01/ISMP_HighAlert_AcuteCare_List_010924_MS5760.pdf']
+    );
+    return null;
   }
   function selectTrack(id) {
     if (!Object.prototype.hasOwnProperty.call(tracks,id)) return;
@@ -132,10 +179,14 @@
           }
           lesson.append(heading,el('p',copy));
           body.append(lesson);
+          if (n === 0) {
+            const handout = goalHandout(art);
+            if (handout) body.append(handout);
+          }
         });
       }
       if (n === 0) body.append(ipsgReference(id));
-      if (n === 1 && id === 'hospital') body.append(bundlesReference());
+      if (n === 1 && id === 'hospital') body.append(bundlesReference(), detailedBundlesReference());
       const button = el('button','Mark reviewed');
       button.type = 'button';
       button.className = 'complete';

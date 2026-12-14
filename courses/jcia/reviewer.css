@@ -79,3 +79,8 @@ fieldset{border:1px solid var(--line);border-radius:.7rem;margin:0 0 1rem;paddin
   .module-body{padding-inline:.65rem}
   .lesson,.lesson+.lesson{padding:.75rem}
 }
+
+.infographic a.download-handout{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:44px;padding:.65rem .85rem;margin-top:.85rem;border-radius:.65rem;border:1px solid currentColor;font-weight:700;text-align:center;text-decoration:none}
+.infographic a.download-handout:hover{text-decoration:underline}
+.infographic a.download-handout:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.infographic a.handout-evidence{display:block;margin-top:.6rem}
