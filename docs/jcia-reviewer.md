@@ -1,0 +1,17 @@
+# JCIA patient-safety reviewer
+
+Home → Courses & Exams → JCIA: Patient Safety; the same entry is available in the searchable Courses catalog. The reviewer requires a setting choice before showing any curriculum. Prehospital / EMS and In-Hospital have independent local completion states. No account, database, or patient data is used.
+
+Each track starts with International Patient Safety Goals, then Infection Prevention Bundles, Accreditation & Standards, Incident Reporting, and Tracer Practice & Quiz. Hospital covers CAUTI, CLABSI, VAP/VAE, SSI and transmission precautions; transport focuses on existing devices, handover, and cleaning. VAE surveillance is not a clinical diagnosis and is not assigned in the field.
+
+Each track has its own supplied infographic. The hospital illustration is set apart as an earlier numbering reference. The current 8th-edition hospital text treats falls under AOP.02.00. Medical transport falls and vehicle safety retain the transport edition's numbering. Examples are fictional and source organization procedures, mastheads, documents and contacts are not shipped. Public references are linked in each track. The artwork is illustrative and conveys no certification or endorsement. Obtain clinical or quality review before public release.
+
+The four hospital bundle headings use a single supplied sprite sheet: CAUTI top-left, CLABSI top-right, VAP/VAE bottom-left and SSI bottom-right. The supplied Hospital IPSG sprite illustrates goals 1–5; the falls icon appears under Assessment of Patients, outside IPSG. The EMS sheet separately illustrates goals 1–3 and 5–7; the non-applicable surgical goal has no illustration. Labels remain real text. The supplied hospital bundles infographic is captioned as a study aid, with the VAP/VAE distinction and patient-specific applicability called out.
+
+Both tracks share the supplied governance sheet for the near-miss, adverse-event, sentinel-event, tracer, corrective/preventive action and staff-training lessons. Reporting deadlines and formal investigation thresholds follow local policy.
+
+The new files and icon are explicitly added to the generated service-worker manifest. Regenerate using `python3 scripts/build_precache.py`.
+
+Tests: `npx playwright test tests/jcia-reviewer.spec.js` covers mobile navigation, module order, track-specific reference material, local progress and offline reload.
+
+The mobile layout uses larger responsive illustration cells and distinct lesson cards. Narrow-screen regression coverage verifies an 80 px minimum icon and no horizontal overflow.

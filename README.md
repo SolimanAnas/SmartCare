@@ -12,6 +12,8 @@
   <img src="images/screenshots/phone-ecg.png" alt="SmartCare ECG trainer with a rhythm strip and interpretation controls" width="280" />
   &nbsp;&nbsp;
   <img src="images/screenshots/phone-flashcards.png" alt="SmartCare mobile flashcard with a self-assessment prompt" width="280" />
+  &nbsp;&nbsp;
+  <img src="images/screenshots/phone-jcia.webp" alt="SmartCare JCIA Hospital track showing infection prevention bundle cards" width="280" />
 </p>
 
 <p align="center">
@@ -33,6 +35,7 @@
 | | |
 |---|---|
 | **22 Study Modules** | BLS, ACLS, PALS, ITLS, BDLS, MCI, PEPP, EMPACT, Medical Emergencies, Prometric Exam, ECG Course & Simulator, Drug Calculator — and dedicated course reviewers for each. |
+| **JCIA Patient Safety Reviewer** | Separate Hospital and Prehospital / EMS tracks, each with patient safety goals, infection prevention, clinical governance, and practice quizzes. |
 | **100% Offline** | Service Workers cache all content. Study in elevators, ambulances, or rural clinics with zero connectivity. |
 | **Zero Framework Bloat** | Vanilla JS + raw CSS. No React, no build pipeline — instant render on any device. |
 | **Dark-Mode Native** | 5 themes including a true AMOLED Black for battery conservation on OLED screens. |
@@ -57,8 +60,11 @@
 | 🫀 **ECG Course** | The Ultimate ECG Course | — |
 | 📉 **ECG Sim** | ECG Rhythm Simulator | — |
 | 📈 **ECG Test** | ECG Rhythm Test | — |
+| 📋 **[JCIA Reviewer](courses/jcia/index.html)** | Patient Safety and Accreditation: Hospital and Prehospital / EMS | — |
 
-Each course includes **chapters**, **flashcards**, **quizzes**, **clinical scenarios**, **algorithms**, and **reference tables**. Dedicated reviewer modules are available for BLS, ACLS, PALS, BDLS, MCI, PEPP, EMPACT, and Medical. The MCI reviewer adds a seventh tab — timed, game-style **drills** (triage tagging, METHANE radio reports, officer roles, toxidromes).
+The JCIA reviewer opens with International Patient Safety Goals (IPSG), followed by infection prevention. The Hospital track includes CAUTI, CLABSI, VAP/VAE, and surgical site infection bundles; the Prehospital / EMS track focuses on infection prevention during field care and medical transport. Both cover incident reporting, tracer methodology, corrective and preventive actions, and staff competency. This is an independent educational resource, not official accreditation guidance.
+
+Other courses include **chapters**, **flashcards**, **quizzes**, **clinical scenarios**, **algorithms**, and **reference tables**. Dedicated reviewer modules are available for BLS, ACLS, PALS, BDLS, MCI, PEPP, EMPACT, and Medical. The MCI reviewer adds a seventh tab — timed, game-style **drills** (triage tagging, METHANE radio reports, officer roles, toxidromes).
 
 ---
 

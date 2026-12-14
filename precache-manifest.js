@@ -32,6 +32,18 @@ self.__PRECACHE = [
   "courses/medical/data/bundle.js",
   "courses/mci/index.html",
   "courses/mci/data/bundle.js",
+  "courses/jcia/index.html",
+  "courses/jcia/reviewer.css",
+  "courses/jcia/content.js",
+  "courses/jcia/reviewer.js",
+  "courses/jcia/hospital-ipsg-reference.webp",
+  "courses/jcia/ems-ipsg-reference.webp",
+  "courses/jcia/hospital-bundles-reference.webp",
+  "courses/jcia/hospital-bundle-icons.webp",
+  "courses/jcia/hospital-ipsg-icons.webp",
+  "courses/jcia/ems-ipsg-icons.webp",
+  "courses/jcia/governance-icons.webp",
+  "icons/home/jcia.webp",
   "chapters/c-index.html",
   "chapters/c0.html",
   "chapters/c1.html",
@@ -176,4 +188,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "1a8e486f22";
+self.__PRECACHE_VERSION = "511e69f28b";
