@@ -916,11 +916,21 @@
     async function runClearCache() {
         if ('caches' in window) {
             const names = await caches.keys();
-            await Promise.all(names.map(n => caches.delete(n)));
+            // Cache Storage is shared with sibling apps. Keep downloaded content
+            // (smartcare-cpg-v1) and remove only SmartCare's shell caches.
+            await Promise.all(names.filter(n => /^smartcare-[a-f0-9]{10}$/.test(n)).map(n => caches.delete(n)));
         }
         if ('serviceWorker' in navigator) {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            await Promise.all(regs.map(r => r.unregister()));
+            const script = new URL('sw.js', document.baseURI);
+            const scope = new URL('./', script).href;
+            const registration = await navigator.serviceWorker.getRegistration(scope);
+            // An ancestor's registration can be returned if we have none.
+            if (registration && registration.scope === scope) {
+                const workers = [registration.active, registration.waiting, registration.installing].filter(Boolean);
+                if (workers.length && workers.every(worker => worker.scriptURL === script.href)) {
+                    await registration.unregister();
+                }
+            }
         }
 
         // Step 2: separate, opt-in confirmation before wiping local study data.
