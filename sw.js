@@ -78,7 +78,8 @@ self.addEventListener('activate', function(event) {
     caches.keys().then(function(keys) {
       return Promise.all(
         keys.filter(function(key) {
-          return key !== CACHE_VERSION;   
+          // Only retire our hashed shell caches, never app downloads or siblings.
+          return /^smartcare-[a-f0-9]{10}$/.test(key) && key !== CACHE_VERSION;
         }).map(function(key) {
           console.log('[SW] Deleting old cache:', key);
           return caches.delete(key);
