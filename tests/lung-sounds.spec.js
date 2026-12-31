@@ -74,7 +74,7 @@ test("library: sounds match the pitch and timing in their notes", () => {
   expect(during(ve, 1.7, 2.3)).toBeLessThan(0.6 * during(ve, 0.3, 1.3));
 
   const sq = render("squawk");
-  const e = sq.events[0];
+  const e = sq.events.find((v) => v.type === "squawk");
   expect(e.d).toBeLessThan(0.2);
   expect(e.t / sq.ti).toBeGreaterThan(0.6);
   expect(E.dominantHz(sq.data, e.t, e.t + e.d)).toBeGreaterThanOrEqual(200);
@@ -114,6 +114,61 @@ test("engine: clips play untouched at their own rate and keep pitch at others", 
     );
     expect(rms(mid)).toBeGreaterThan(0.13);
     expect(rms(mid)).toBeLessThan(0.19);
+  }
+});
+
+test("library: stridor, squawk and rub keep their character at every rate", () => {
+  const level = (r, a, b) =>
+    rms(r.data.slice(Math.round(a * E.RATE), Math.round(b * E.RATE)));
+  for (const rr of [10, 16, 24, 32]) {
+    const st = render("stridor", { rr });
+    expect(level(st, 0, st.ti)).toBeGreaterThan(
+      2.5 * level(st, st.ti, st.ti + st.te),
+    );
+    const note = E.dominantHz(st.data, 0.3 * st.ti, 0.9 * st.ti);
+    expect(note).toBeGreaterThan(450);
+    expect(note).toBeLessThan(700);
+
+    const sq = render("squawk", { rr });
+    const first = sq.events.filter((e) => e.b === 0);
+    const squeak = first.find((e) => e.type === "squawk");
+    expect(squeak.d).toBeLessThan(0.2);
+    const hz = E.dominantHz(sq.data, squeak.t, squeak.t + squeak.d);
+    expect(hz).toBeGreaterThanOrEqual(200);
+    expect(hz).toBeLessThanOrEqual(300);
+    // Louder where it is marked than just before; nothing on expiration.
+    expect(level(sq, squeak.t, squeak.t + squeak.d)).toBeGreaterThan(
+      1.3 * level(sq, squeak.t - squeak.d, squeak.t),
+    );
+    expect(first.every((e) => inspiratory(sq, e) && e.t <= squeak.t)).toBe(
+      true,
+    );
+
+    const rub = render("rub", { rr });
+    const one = rub.events.filter((e) => e.b === 0);
+    const inward = one.filter((e) => inspiratory(rub, e));
+    expect(inward.length).toBe(one.length - inward.length);
+    expect(level(rub, 0, rub.ti)).toBeGreaterThan(
+      1.2 * level(rub, rub.ti, rub.ti + rub.te),
+    );
+
+    // Loops join quietly, with no click.
+    for (const r of [st, sq, rub]) {
+      const end = Math.round(r.loop * E.RATE) - 1;
+      expect(Math.abs(r.data[end] - r.data[0])).toBeLessThan(0.005);
+      expect(level(r, r.loop - 0.02, r.loop)).toBeLessThan(0.005);
+    }
+  }
+});
+
+test("library: stridor is loudest at the neck and the rub stays local", () => {
+  const at = (p, s) => rms(heard(p, s).data);
+  expect(at("croup", "trachea")).toBeGreaterThan(at("croup", "manubrium"));
+  for (const id of Object.keys(L.SITES)) {
+    if (id !== "trachea" && id !== "manubrium")
+      expect(at("croup", "trachea")).toBeGreaterThan(2 * at("croup", id));
+    const rubs = heard("pleurisy", id).events.some((e) => e.type === "rub");
+    expect(rubs).toBe(id === "aLL" || id === "pLL");
   }
 });
 
@@ -193,6 +248,7 @@ test("page: deep link opens a patient and moving the stethoscope plays", async (
     "aria-pressed",
     "true",
   );
+  await expect(page.locator("html")).toHaveAttribute("data-clips", "ready");
   await page.click('[data-site="pLL"]');
   await expect(page.locator("#siteName")).toHaveText("Left base, back");
   await expect(page.locator("#playLbl")).toHaveText("Pause");
