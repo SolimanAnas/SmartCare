@@ -92,7 +92,9 @@
         ? st.heart
           ? L.HEART[st.site] || 0
           : 0
-        : Math.max(subject().heart || 0, st.heart ? 0.1 : 0);
+        : st.heart
+          ? subject().heart || 0.1
+          : 0;
       const opts = {
         rr: st.rate,
         ie: subject().ie,
@@ -115,28 +117,55 @@
     let sig = null; // the signal on screen and in the ears
 
     // Clips arrive after first paint; the current signal is then rebuilt.
-    let clipsFailed = false;
-    function loadClips() {
-      return Promise.all(
+    const clipState = new Map(Object.keys(L.CLIPS).map((k) => [k, "pending"]));
+    let clipsLoading = true;
+    function playbackBlock() {
+      const required = inQuiz()
+        ? [...clipState.keys()]
+        : [
+            ...(recipe().add || [])
+              .filter((a) => a.type === "clip")
+              .map((a) => a.name),
+            ...(recipe().level !== 0 && clipState.has(recipe().breath)
+              ? [recipe().breath]
+              : []),
+          ];
+      if (required.length && clipsLoading)
+        return "Loading required sound files…";
+      if (required.some((k) => clipState.get(k) === "failed"))
+        return "Required sound files could not load. Check your connection and reload the page.";
+      if (required.some((k) => clipState.get(k) !== "ready"))
+        return "Loading required sound files…";
+      return "";
+    }
+    async function loadClips() {
+      await Promise.all(
         Object.keys(L.CLIPS).map(async (k) => {
-          const c = L.CLIPS[k];
-          const res = await fetch("../sounds/lung/" + c.file);
-          if (!res.ok) throw new Error(c.file + ": " + res.status);
-          E.addClip(k, E.parseWav(await res.arrayBuffer()), c);
+          try {
+            const c = L.CLIPS[k];
+            const res = await fetch("../sounds/lung/" + c.file);
+            if (!res.ok) throw new Error(c.file + ": " + res.status);
+            const data = E.parseWav(await res.arrayBuffer());
+            if (
+              data.length < Math.round((c.end - 0.1) * E.RATE) ||
+              !data.some((v) => Math.abs(v) > 0.0001)
+            )
+              throw new Error(c.file + ": incomplete or silent recording");
+            E.addClip(k, data, c);
+            clipState.set(k, "ready");
+          } catch {
+            clipState.set(k, "failed");
+          }
         }),
-      )
-        .catch(() => {
-          clipsFailed = true;
-          $("audioError").textContent =
-            "Some sound files did not load. Check your connection and reload the page.";
-          $("audioError").hidden = false;
-        })
-        .then(() => {
-          cache.clear();
-          refresh();
-          renderDetails();
-          root.dataset.clips = "ready";
-        });
+      );
+      clipsLoading = false;
+      cache.clear();
+      refresh();
+      renderDetails();
+      if (inQuiz()) renderQuizOptions();
+      root.dataset.clips = [...clipState.values()].includes("failed")
+        ? "failed"
+        : "ready";
     }
 
     // ── AUDIO ─────────────────────────────────────────────────
@@ -191,17 +220,33 @@
       audio.t0 = ctx.currentTime;
     }
     function play() {
-      if (!clipsFailed) $("audioError").hidden = true;
+      if (playbackBlock()) {
+        syncTransport();
+        return;
+      }
+      $("audioError").hidden = true;
       try {
         ensureAudio();
-        audio.ctx.resume().catch(audioFailed);
         release();
         begin(audio.offset);
+        const node = audio.node;
+        audio.ctx
+          .resume()
+          .then(() => {
+            if (
+              audio.node === node &&
+              audio.ctx.state === "running" &&
+              !playbackBlock()
+            )
+              noteHeard();
+          })
+          .catch(() => {
+            if (audio.node === node) audioFailed();
+          });
       } catch (e) {
         audioFailed();
         return;
       }
-      noteHeard();
       syncTransport();
       requestAnimationFrame(frame);
     }
@@ -236,10 +281,11 @@
       release();
       sig = rendered();
       audio.offset = Math.min(frac * sig.loop, sig.loop - 0.001);
-      if (was) {
+      if (was && !playbackBlock()) {
         begin(audio.offset);
-        noteHeard();
+        if (audio.ctx.state === "running") noteHeard();
       }
+      syncTransport();
       page = -1;
       renderMonitor();
       drawCursor();
@@ -465,6 +511,7 @@
           best = e;
         }
       });
+      if (!best || !top) return;
       const span = best.type === "rub" ? 0.12 : 0.04;
       const mid = best.t + Math.min(best.d / 2, 0.4);
       const [g, w, h] = surface(canvas);
@@ -530,7 +577,7 @@
           st.site = id;
           renderSites();
           refresh();
-          if (!playing()) play();
+          if (!playing() && !playbackBlock()) play();
           syncUrl();
         };
         $("sites").append(b);
@@ -639,8 +686,18 @@
       press("hearts", st.heart ? "on" : "off");
     }
     function syncTransport() {
+      const block = playbackBlock();
+      $("playBtn").disabled = Boolean(block);
       $("playLbl").textContent = playing() ? "Pause" : "Listen";
       setIcon($("playBtn"), playing() ? "pause" : "play");
+      if (block) {
+        $("audioError").textContent = block;
+        $("audioError").dataset.clipBlocked = "true";
+        $("audioError").hidden = false;
+      } else if ($("audioError").dataset.clipBlocked) {
+        delete $("audioError").dataset.clipBlocked;
+        $("audioError").hidden = true;
+      }
     }
 
     // ── LIBRARY AND NOTES ─────────────────────────────────────
@@ -913,7 +970,8 @@
     function renderQuizOptions() {
       const patient = quiz.kind === "patient";
       const bank = patient ? L.PATIENTS : L.SOUNDS;
-      const ready = patient ? st.heard.size >= 2 : quiz.played;
+      const ready =
+        !playbackBlock() && (patient ? st.heard.size >= 2 : quiz.played);
       const done = quiz.chosen != null;
       $("qOpts").replaceChildren(
         ...quiz.options.map((k) => {
@@ -934,14 +992,22 @@
         }),
       );
       if (!done)
-        $("qResult").textContent = ready
-          ? ""
-          : patient
-            ? "Listen to at least two sites to unlock the answers."
-            : "Answers unlock once you have listened.";
+        $("qResult").textContent =
+          playbackBlock() ||
+          (ready
+            ? ""
+            : patient
+              ? "Listen to at least two sites to unlock the answers."
+              : "Answers unlock once you have listened.");
     }
     function answer(k) {
       const patient = quiz.kind === "patient";
+      if (
+        playbackBlock() ||
+        quiz.chosen != null ||
+        !(patient ? st.heard.size >= 2 : quiz.played)
+      )
+        return;
       const s = scores[quiz.kind];
       const right = k === quiz.key;
       quiz.chosen = k;

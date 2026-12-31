@@ -77,9 +77,8 @@ test("library: sounds match the pitch and timing in their notes", () => {
   const e = sq.events[0];
   expect(e.d).toBeLessThan(0.2);
   expect(e.t / sq.ti).toBeGreaterThan(0.6);
-  expect(Math.abs(E.dominantHz(sq.data, e.t, e.t + e.d) - 556)).toBeLessThan(
-    30,
-  );
+  expect(E.dominantHz(sq.data, e.t, e.t + e.d)).toBeGreaterThanOrEqual(200);
+  expect(E.dominantHz(sq.data, e.t, e.t + e.d)).toBeLessThanOrEqual(300);
   const inWheeze = render("wheezeInsp");
   expect(inWheeze.events.every((v) => inspiratory(inWheeze, v))).toBe(true);
 });
@@ -234,4 +233,82 @@ test("quiz: a patient needs two sites before answering", async ({ page }) => {
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
   expect(overflow).toBeLessThanOrEqual(0);
+});
+test("quiz: missing clips block playback and scoring, but unaffected sounds remain usable", async ({
+  page,
+}) => {
+  await page.route("**/sounds/lung/*.wav", (route) => route.abort());
+  await page.goto("/pages/lung-sounds.html?quiz=sound");
+  await expect(page.locator("html")).toHaveAttribute("data-clips", "failed");
+  await expect(page.locator("#audioError")).toContainText("could not load");
+  await expect(page.locator("#playBtn")).toBeDisabled();
+  await expect(page.locator("#qOpts button").first()).toBeDisabled();
+  await expect(page.locator("#qScore")).toHaveText("No answers yet");
+  await page.click('#qKinds [data-v="patient"]');
+  await page.click('[data-site="aRU"]');
+  await page.click('[data-site="aLU"]');
+  await expect(page.locator("#qOpts button").first()).toBeDisabled();
+  await expect(page.locator("#chestHint")).toContainText("0 of 14");
+  await page.click('#modes [data-v="sounds"]');
+  await page.click('.lib-item[data-k="wheeze"]');
+  await expect(page.locator("#playBtn")).toBeDisabled();
+  await page.click('.lib-item[data-k="vesicular"]');
+  await expect(page.locator("#playBtn")).toBeDisabled();
+  await page.click('.lib-item[data-k="absent"]');
+  await expect(page.locator("#playBtn")).toBeEnabled();
+  await page.click("#playBtn");
+  await expect(page.locator("#playLbl")).toHaveText("Pause");
+});
+
+test("quiz: pending audio cannot be counted as listening", async ({ page }) => {
+  let release;
+  const wait = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/sounds/lung/*.wav", async (route) => {
+    await wait;
+    await route.continue();
+  });
+  await page.goto("/pages/lung-sounds.html?quiz=sound");
+  await expect(page.locator("#audioError")).toContainText("Loading");
+  await expect(page.locator("#playBtn")).toBeDisabled();
+  await expect(page.locator("#qOpts button").first()).toBeDisabled();
+  release();
+  await expect(page.locator("html")).toHaveAttribute("data-clips", "ready");
+  await expect(page.locator("#playBtn")).toBeEnabled();
+  await expect(page.locator("#qOpts button").first()).toBeDisabled();
+  await page.click("#playBtn");
+  await expect(page.locator("#qOpts button").first()).toBeEnabled();
+});
+
+test("absent breath sound has true silence with heart off", async ({
+  page,
+}) => {
+  expect(E.dominantHz(render("absent").data)).toBe(0);
+  await page.goto("/pages/lung-sounds.html?sound=absent");
+  await expect(page.locator("#nHz")).toHaveText("None");
+  await page.click('#hearts [data-v="on"]');
+  await expect(page.locator("#nHz")).not.toHaveText("None");
+  await page.click('#hearts [data-v="off"]');
+  await expect(page.locator("#nHz")).toHaveText("None");
+});
+
+test("a truncated WAV cannot masquerade as a valid teaching sound", async ({
+  page,
+}) => {
+  const wav = fs.readFileSync(
+    path.join(__dirname, "../sounds/lung/wheeze.wav"),
+  );
+  await page.route("**/sounds/lung/wheeze.wav", (route) =>
+    route.fulfill({
+      contentType: "audio/wav",
+      body: wav.subarray(0, 46),
+    }),
+  );
+  await page.goto("/pages/lung-sounds.html?sound=wheeze");
+  await expect(page.locator("html")).toHaveAttribute("data-clips", "failed");
+  await expect(page.locator("#playBtn")).toBeDisabled();
+  await expect(page.locator("#audioError")).toContainText("could not load");
+  await page.click('.lib-item[data-k="fine"]');
+  await expect(page.locator("#playBtn")).toBeEnabled();
 });

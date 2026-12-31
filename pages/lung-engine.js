@@ -338,10 +338,12 @@ const LungEngine = (() => {
     let fmt = null;
     for (let o = 12; o + 8 <= v.byteLength;) {
       const size = v.getUint32(o + 4, true);
-      if (tag(o) === 0x666d7420) fmt = o + 8;
+      if (tag(o) === 0x666d7420 && size >= 16 && o + 24 <= v.byteLength)
+        fmt = o + 8;
       if (tag(o) === 0x64617461) {
         if (
           fmt === null ||
+          v.getUint16(fmt, true) !== 1 ||
           v.getUint16(fmt + 2, true) !== 1 ||
           v.getUint32(fmt + 4, true) !== RATE ||
           v.getUint16(fmt + 14, true) !== 16
@@ -615,7 +617,7 @@ const LungEngine = (() => {
     }
     let best = 0;
     for (let k = 5; k < N / 2; k++) if (sum[k] > sum[best]) best = k;
-    return (best * RATE) / N;
+    return sum[best] > 0 ? (best * RATE) / N : 0;
   }
 
   return {

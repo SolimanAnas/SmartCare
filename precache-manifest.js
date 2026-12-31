@@ -215,4 +215,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "d67b6fe24f";
+self.__PRECACHE_VERSION = "790e05880f";

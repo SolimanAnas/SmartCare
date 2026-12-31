@@ -467,7 +467,7 @@ const LUNG_LIBRARY = (() => {
       facts: [
         [
           "Pitch",
-          "Musical. Textbook wheeze is 400 Hz or more; this example is lower, near 270 Hz",
+          "Lower-pitched comparison example (near 270 Hz), not the standard high-pitched wheeze; use monophonic wheeze for the canonical teaching example.",
         ],
         ["Duration", "Continuous, usually longer than 80–100 ms"],
         ["Timing", "Mostly expiratory; both phases when severe"],
@@ -518,7 +518,7 @@ const LUNG_LIBRARY = (() => {
         "Anaphylaxis",
         "Bronchiolitis in infants",
       ],
-      act: "Many notes on both sides means widespread narrowing. Treat the bronchospasm and watch for tiring.",
+      act: "Multiple notes on both sides suggest widespread airway narrowing. Assess the patient and treat suspected bronchospasm according to local protocol; monitor for exhaustion.",
       alike: [
         ["wheezeMono", "A single steady note: one airway."],
         ["wheezeInsp", "Heard on breathing in instead."],
@@ -599,7 +599,7 @@ const LUNG_LIBRARY = (() => {
       facts: [
         [
           "Pitch",
-          "Textbook squawk is 200–300 Hz; this example is higher, near 560 Hz",
+          "Short musical sound, 200–300 Hz; this simulated example is near 260 Hz",
         ],
         ["Duration", "Less than 200 ms"],
         ["Timing", "Late inspiration, often after crackles"],
@@ -643,7 +643,7 @@ const LUNG_LIBRARY = (() => {
         "Resolving pneumonia",
         "Atelectasis",
       ],
-      act: "They do not clear with coughing. New basal crackles with breathlessness: sit the patient up and look for heart failure.",
+      act: "Fine crackles often persist after coughing. New basal crackles with breathlessness warrant prompt assessment for heart failure and other causes.",
       alike: [
         ["coarse", "Coarse crackles are lower, longer, fewer and earlier."],
         ["rub", "A rub is heard in both phases."],
@@ -865,7 +865,7 @@ const LUNG_LIBRARY = (() => {
       ),
       findings: [
         "Crackles on both sides, worst at the bases",
-        "They thin out toward the apices; the level shows how far fluid has risen",
+        "They are less prominent toward the apices in this simulated case",
       ],
       exam: "Sweaty, raised JVP, pink frothy sputum, possibly a third heart sound.",
       act: "Sit upright, high-flow oxygen if hypoxic, early CPAP, and nitrates by protocol if blood pressure allows.",
@@ -888,7 +888,7 @@ const LUNG_LIBRARY = (() => {
         "Expiration clean, no wheeze, uppers normal",
       ],
       exam: "Finger clubbing in many patients, SpO₂ falls on walking.",
-      act: "Unlike oedema, the crackles are long-standing and do not respond to nitrates or CPAP. Ask for previous records.",
+      act: "Long-standing fine crackles and a progressive history suggest fibrosis, but acute deterioration still needs assessment for other causes. Ask for previous records.",
       alike: ["oedema", "pneumonia", "normal"],
     },
     pneumothorax: {
@@ -909,7 +909,7 @@ const LUNG_LIBRARY = (() => {
         "Right side normal",
       ],
       exam: "Left side hyper-resonant with reduced movement.",
-      act: "With shock, distended neck veins or rapid deterioration, treat as tension: decompress at once by protocol. Tracheal deviation is a late sign.",
+      act: "Suspected tension pneumothorax with severe respiratory compromise or haemodynamic instability is time-critical. Escalate immediately; decompression is for trained clinicians under local protocol. Do not rely on any single auscultation finding or wait for tracheal deviation.",
       alike: ["effusion", "mainstem", "foreignBody"],
     },
     effusion: {
@@ -929,7 +929,7 @@ const LUNG_LIBRARY = (() => {
         "Bronchial breathing just above the fluid level",
       ],
       exam: "Stony-dull percussion and reduced vocal resonance over the fluid.",
-      act: "Sit the patient up and give oxygen if hypoxic. After trauma the same findings mean haemothorax: look for shock.",
+      act: "Sit the patient up and give oxygen if hypoxic. After trauma, similar findings may suggest haemothorax; assess for shock and other causes.",
       alike: ["pneumothorax", "pneumonia", "mainstem"],
     },
     croup: {
@@ -1015,7 +1015,7 @@ const LUNG_LIBRARY = (() => {
         "Very fast rate: count it over a full minute",
       ],
       exam: "Nasal flaring, recession, head bobbing. Apnoea is a risk in young infants.",
-      act: "Minimal handling, clear the nose, oxygen if hypoxic, and support feeding. Bronchodilators are not routinely helpful.",
+      act: "Use minimal handling and assess oxygenation, hydration and work of breathing. Provide oxygen and feeding support according to paediatric protocol; consider gentle upper airway suction when secretions cause distress or feeding difficulty. Bronchodilators are not routinely recommended.",
       alike: ["asthma", "croup", "oedema"],
     },
     pleurisy: {
@@ -1052,7 +1052,7 @@ const LUNG_LIBRARY = (() => {
         "Loud, clear breath sounds on the right",
       ],
       exam: "Left chest barely rises. Waveform capnography is still present.",
-      act: "Check the depth marking at the teeth, withdraw the tube a little until both sides are equal, then secure it. If that fails, consider pneumothorax.",
+      act: "Call for airway-capable help and reassess ventilation and tube depth. A trained clinician should correct suspected malposition according to protocol, then reassess bilateral chest movement and breath sounds, continuous waveform capnography, oxygenation and tube depth before securing it. Persistent asymmetry warrants assessment for other causes, including pneumothorax.",
       alike: ["pneumothorax", "effusion", "foreignBody"],
     },
   };
