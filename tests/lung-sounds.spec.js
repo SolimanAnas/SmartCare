@@ -152,6 +152,29 @@ test("engine: loudness carries meaning and renders repeat exactly", () => {
   expect(heard("copd", "pRL").data).toEqual(heard("copd", "pRL").data);
 });
 
+test("library: rub stays local and is matched in both phases at every rate", () => {
+  for (const id of Object.keys(L.SITES)) {
+    const rubs = heard("pleurisy", id).events.some((e) => e.type === "rub");
+    expect(rubs).toBe(id === "aLL" || id === "pLL");
+  }
+  for (const rr of [10, 16, 24, 32]) {
+    const r = render("rub", { rr });
+    const one = r.events.filter((e) => e.b === 0);
+    const inward = one.filter((e) => inspiratory(r, e));
+    expect(inward.length).toBe(one.length / 2);
+    // Every marked burst is really there, and the loop joins without a click.
+    for (const e of one) {
+      const burst = r.data.slice(
+        Math.round(e.t * E.RATE),
+        Math.round((e.t + e.d) * E.RATE),
+      );
+      expect(rms(burst)).toBeGreaterThan(0.04);
+    }
+    const end = Math.round(r.loop * E.RATE) - 1;
+    expect(Math.abs(r.data[end] - r.data[0])).toBeLessThan(0.005);
+  }
+});
+
 test("library: references resolve", () => {
   for (const s of Object.values(L.SOUNDS)) {
     s.alike.forEach((a) => expect(L.SOUNDS[a[0]]).toBeTruthy());
@@ -193,6 +216,7 @@ test("page: deep link opens a patient and moving the stethoscope plays", async (
     "aria-pressed",
     "true",
   );
+  await expect(page.locator("html")).toHaveAttribute("data-clips", "ready");
   await page.click('[data-site="pLL"]');
   await expect(page.locator("#siteName")).toHaveText("Left base, back");
   await expect(page.locator("#playLbl")).toHaveText("Pause");

@@ -195,10 +195,17 @@ const LUNG_LIBRARY = (() => {
     },
     rub: {
       file: "pleural-rub.wav",
-      ti: 1.29,
+      period: 4,
+      ti: 1.64,
       events: [
-        ["rub", 0.52, 0.72],
-        ["rub", 1.33, 0.5],
+        ["rub", 0.29, 0.21],
+        ["rub", 0.59, 0.22],
+        ["rub", 0.92, 0.27],
+        ["rub", 1.23, 0.17],
+        ["rub", 2.01, 0.26],
+        ["rub", 2.44, 0.39],
+        ["rub", 2.9, 0.33],
+        ["rub", 3.27, 0.17],
       ],
     },
   };
@@ -686,15 +693,18 @@ const LUNG_LIBRARY = (() => {
       name: "Pleural friction rub",
       group: "Discontinuous",
       tone: "caution",
-      recipe: { add: [clip("rub", 0.7)] },
+      recipe: { add: [clip("rub", 0.5)] },
       rr: NATURAL.rub.rr,
       ie: NATURAL.rub.ie,
       sites: ["aLL", "pLL"],
       listen:
-        "A close, grating creak that builds as the chest moves in, stops, then scrapes again more briefly as it moves out.",
+        "A close, grating scrape in separate bursts as the chest moves in, then a similar run of bursts as it moves out.",
       facts: [
         ["Quality", "Non-musical, short explosive bursts"],
-        ["Timing", "Both phases; the outward scrape is often shorter"],
+        [
+          "Timing",
+          "Both phases; the outward scrape usually mirrors the inward one",
+        ],
         ["Best heard", "Small area, usually the lower side of the chest"],
       ],
       why: "Inflamed pleural surfaces catch and slip over each other instead of gliding.",
@@ -1025,8 +1035,8 @@ const LUNG_LIBRARY = (() => {
       rr: 24,
       ie: 1.5,
       map: {
-        aLL: { breath: "vesicular", level: 0.4, add: [clip("rub", 0.7)] },
-        pLL: { breath: "vesicular", level: 0.5, add: [clip("rub", 0.42)] },
+        aLL: { breath: "vesicular", level: 0.4, add: [clip("rub", 0.5)] },
+        pLL: { breath: "vesicular", level: 0.5, add: [clip("rub", 0.3)] },
       },
       findings: [
         "Grating rub in both phases over a small area at the left base",
