@@ -51,7 +51,7 @@
       patient: "normal",
       site: "trachea",
       view: "front",
-      piece: "diaphragm",
+      piece: "wide",
       sev: 1,
       rate: 15,
       heart: false,
@@ -114,6 +114,31 @@
     }
     let sig = null; // the signal on screen and in the ears
 
+    // Clips arrive after first paint; the current signal is then rebuilt.
+    let clipsFailed = false;
+    function loadClips() {
+      return Promise.all(
+        Object.keys(L.CLIPS).map(async (k) => {
+          const c = L.CLIPS[k];
+          const res = await fetch("../sounds/lung/" + c.file);
+          if (!res.ok) throw new Error(c.file + ": " + res.status);
+          E.addClip(k, E.parseWav(await res.arrayBuffer()), c);
+        }),
+      )
+        .catch(() => {
+          clipsFailed = true;
+          $("audioError").textContent =
+            "Some sound files did not load. Check your connection and reload the page.";
+          $("audioError").hidden = false;
+        })
+        .then(() => {
+          cache.clear();
+          refresh();
+          renderDetails();
+          root.dataset.clips = "ready";
+        });
+    }
+
     // ── AUDIO ─────────────────────────────────────────────────
     const audio = { ctx: null, master: null, node: null, offset: 0, t0: 0 };
     const playing = () => !!audio.node;
@@ -166,7 +191,7 @@
       audio.t0 = ctx.currentTime;
     }
     function play() {
-      $("audioError").hidden = true;
+      if (!clipsFailed) $("audioError").hidden = true;
       try {
         ensureAudio();
         audio.ctx.resume().catch(audioFailed);
@@ -427,6 +452,7 @@
         ie: sound.ie,
         breaths: 1,
       });
+      if (!r.events.length) return; // clips still loading
       let best = null,
         top = 0;
       r.events.forEach((e) => {
@@ -1065,5 +1091,6 @@
         "sounds",
         has(L.SOUNDS, q.get("sound")) ? q.get("sound") : "vesicular",
       );
+    loadClips();
   });
 })();

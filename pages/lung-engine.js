@@ -1,11 +1,12 @@
 /**
  * SmartCare Lung Sound Engine
- * Synthesises auscultation audio for teaching. Knows nothing about the DOM,
+ * Builds auscultation audio for teaching, from one-breath audio clips where
+ * there is one and by synthesis elsewhere. Knows nothing about the DOM,
  * Web Audio or clinical text: give it a recipe, get back PCM samples plus the
  * list of sound events in them. The page plays and draws those same samples,
  * so the trace is always exactly what is heard.
  *
- * Acoustic targets (Sarkar et al., Ann Thorac Med 2015;10:158-168, which cites
+ * Acoustic targets for the synthesised sounds (Sarkar et al., Ann Thorac Med 2015;10:158-168, which cites
  * the ATS and CORSA definitions):
  *   wheeze          continuous, dominant frequency >= 400 Hz
  *   rhonchus        continuous, dominant frequency <= 200 Hz, typically ~150 Hz
@@ -468,6 +469,115 @@ const LungEngine = (() => {
     }
   }
 
+  // ── AUDIO CLIPS ─────────────────────────────────────────────
+  // One-breath audio files. `ti` and `end` are where inspiration and
+  // expiration finish in the file; `events` mark its added sounds as
+  // [type, start, duration]. At the clip's own timing it plays untouched.
+  // At any other rate each phase is stretched without changing its pitch.
+  const clips = {};
+  function addClip(name, data, meta) {
+    clips[name] = Object.assign({ data }, meta);
+  }
+
+  // 16-bit mono PCM only, which is how the clips are stored. Parsed by hand
+  // so every browser gets the same samples, with no codec padding.
+  function parseWav(buffer) {
+    const v = new DataView(buffer);
+    const tag = (o) => v.getUint32(o, false);
+    if (tag(0) !== 0x52494646 || tag(8) !== 0x57415645)
+      throw new Error("Not a WAV file");
+    let fmt = null;
+    for (let o = 12; o + 8 <= v.byteLength;) {
+      const size = v.getUint32(o + 4, true);
+      if (tag(o) === 0x666d7420) fmt = o + 8;
+      if (tag(o) === 0x64617461) {
+        if (
+          fmt === null ||
+          v.getUint16(fmt + 2, true) !== 1 ||
+          v.getUint32(fmt + 4, true) !== RATE ||
+          v.getUint16(fmt + 14, true) !== 16
+        )
+          break;
+        const n = Math.min(size, v.byteLength - o - 8) >> 1;
+        const out = new Float32Array(n);
+        for (let i = 0; i < n; i++)
+          out[i] = v.getInt16(o + 8 + 2 * i, true) / 32768;
+        return out;
+      }
+      o += 8 + size + (size & 1);
+    }
+    throw new Error("Expected 16-bit mono PCM at " + RATE + " Hz");
+  }
+
+  // Overlap-add of 40 ms grains, each nudged to line up with the last so a
+  // steady note stays smooth. Returns `n` samples covering src[from, to).
+  function stretch(src, from, to, n) {
+    const out = new Float32Array(n);
+    const at = (i) => (i >= 0 && i < src.length ? src[i] : 0);
+    const m = to - from;
+    if (Math.abs(m - n) <= 0.005 * n) {
+      for (let i = 0; i < n; i++) out[i] = at(from + i);
+      return out;
+    }
+    const hop = Math.round(0.02 * RATE);
+    const reach = Math.round(0.006 * RATE);
+    let prev = from;
+    for (let k = 0; k * hop < n; k++) {
+      let pos = from + Math.round((k * hop * m) / n);
+      if (k) {
+        const want = prev + hop;
+        let best = -Infinity,
+          shift = 0;
+        for (let d = -reach; d <= reach; d += 4) {
+          let sum = 0;
+          for (let i = 0; i < hop; i += 4)
+            sum += at(want + i) * at(pos + d + i);
+          if (sum > best) {
+            best = sum;
+            shift = d;
+          }
+        }
+        pos += shift;
+      }
+      for (let i = 0; i < 2 * hop && k * hop + i < n; i++) {
+        const w = !k && i < hop ? 1 : 0.5 - 0.5 * Math.cos((Math.PI * i) / hop);
+        out[k * hop + i] += w * at(pos + i);
+      }
+      prev = pos;
+    }
+    return out;
+  }
+
+  ADDERS.clip = (out, rng, tm, a, ev) => {
+    const c = clips[a.name];
+    if (!c) return; // not loaded yet
+    const nIn = Math.round(tm.ti * RATE),
+      nEx = Math.round(tm.te * RATE);
+    const cIn = Math.round(c.ti * RATE),
+      cEnd = Math.round(c.end * RATE);
+    const one = new Float32Array(nIn + nEx);
+    one.set(stretch(c.data, 0, cIn, nIn), 0);
+    one.set(stretch(c.data, cIn, cEnd, nEx), nIn);
+    // Short fade so a sound still tailing off at the end does not click.
+    const tail = Math.min(Math.round(0.03 * RATE), nEx);
+    for (let i = 0; i < tail; i++) one[one.length - 1 - i] *= i / tail;
+    const time = (t) =>
+      t < c.ti
+        ? (t / c.ti) * tm.ti
+        : tm.ti + ((t - c.ti) / (c.end - c.ti)) * tm.te;
+    for (let b = 0; b < tm.breaths; b++) {
+      const start = Math.round(b * tm.T * RATE);
+      for (let i = 0; i < one.length && start + i < out.length; i++)
+        out[start + i] += one[i] * a.amp;
+      c.events.forEach((e) => {
+        const t = time(e[1]);
+        // Crackles keep their length; held sounds stretch with the breath.
+        const d = e[2] < 0.06 ? e[2] : time(e[1] + e[2]) - t;
+        ev.push({ type: e[0], t: b * tm.T + t, d, b });
+      });
+    }
+  };
+
   // ── HEART SOUNDS ────────────────────────────────────────────
   function addHeart(out, amp, bpm) {
     const len = out.length / RATE;
@@ -652,6 +762,8 @@ const LungEngine = (() => {
     BREATHS,
     CHESTPIECES,
     ADDERS: Object.keys(ADDERS),
+    addClip,
+    parseWav,
     timing,
     render,
     spectrogram,

@@ -83,6 +83,7 @@ GLOB_DIRS = [
     ("chapters", (".html",)),
     ("pages", (".html", ".js", ".json", ".css")),
     ("fonts", (".css", ".woff2")),
+    ("sounds/lung", (".wav",)),
 ]
 
 # Walked recursively (vendored packages and per-exam src/ subdirectories

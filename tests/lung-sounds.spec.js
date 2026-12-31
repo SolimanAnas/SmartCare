@@ -4,6 +4,17 @@
 const { test, expect } = require("@playwright/test");
 const E = require("../pages/lung-engine.js");
 const L = require("../pages/lung-library.js");
+const fs = require("fs");
+const path = require("path");
+
+for (const [k, c] of Object.entries(L.CLIPS)) {
+  const b = fs.readFileSync(path.join(__dirname, "../sounds/lung", c.file));
+  E.addClip(
+    k,
+    E.parseWav(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)),
+    c,
+  );
+}
 
 const render = (key, opts) => {
   const s = L.SOUNDS[key];
@@ -45,11 +56,9 @@ test("engine: every sound and patient site is finite and never clips", () => {
   }
 });
 
-test("engine: sounds meet their acoustic definitions", () => {
+test("engine: synthesised sounds meet their acoustic definitions", () => {
   const hz = (k) => E.dominantHz(render(k).data);
-  expect(hz("wheeze")).toBeGreaterThanOrEqual(400);
-  expect(hz("wheezeMono")).toBeGreaterThanOrEqual(400);
-  expect(hz("rhonchi")).toBeLessThanOrEqual(200);
+  expect(hz("wheezePoly")).toBeGreaterThanOrEqual(400);
   expect(hz("vesicular")).toBeLessThan(200);
   expect(hz("bronchial")).toBeGreaterThan(hz("vesicular") + 100);
 
@@ -58,13 +67,46 @@ test("engine: sounds meet their acoustic definitions", () => {
   expect(s.d).toBeLessThan(0.2);
   expect(E.dominantHz(squawk.data, s.t, s.t + s.d)).toBeGreaterThan(200);
   expect(E.dominantHz(squawk.data, s.t, s.t + s.d)).toBeLessThan(310);
+});
 
+test("engine: clips play untouched at their own rate and keep pitch at others", () => {
+  for (const [k, c] of Object.entries(L.CLIPS)) {
+    const recipe = { add: [{ type: "clip", name: k, amp: 0.1 }] };
+    const ie = c.end / c.ti - 1;
+    const own = E.render(recipe, { rr: 16, ie });
+    expect(own.ti).toBeCloseTo(c.ti, 3);
+    const file = fs.readFileSync(
+      path.join(__dirname, "../sounds/lung", c.file),
+    );
+    const pcm = E.parseWav(
+      file.buffer.slice(file.byteOffset, file.byteOffset + file.length),
+    );
+    let worst = 0;
+    for (let i = 0; i < (c.end - 0.031) * E.RATE; i++)
+      worst = Math.max(worst, Math.abs(own.data[i] - 0.1 * (pcm[i] || 0)));
+    expect(worst).toBeLessThan(0.001);
+  }
+  const wheeze = { add: [{ type: "clip", name: "wheeze", amp: 0.8 }] };
+  for (const rr of [10, 16, 24, 32]) {
+    const r = E.render(wheeze, { rr, ie: 2.2 });
+    const e = r.events[0];
+    expect(Math.abs(E.dominantHz(r.data, e.t, e.t + e.d) - 268)).toBeLessThan(
+      15,
+    );
+    // No holes or doubled level where grains join.
+    const mid = r.data.slice(
+      Math.round((e.t + 0.25 * e.d) * E.RATE),
+      Math.round((e.t + 0.75 * e.d) * E.RATE),
+    );
+    expect(rms(mid)).toBeGreaterThan(0.13);
+    expect(rms(mid)).toBeLessThan(0.19);
+  }
+});
+
+test("library: added sounds fall in the phases the notes describe", () => {
   const fine = render("fine");
   const coarse = render("coarse");
-  const mean = (r) => r.events.reduce((a, e) => a + e.d, 0) / r.events.length;
-  expect(mean(fine)).toBeCloseTo(0.005, 3);
-  expect(mean(coarse)).toBeGreaterThan(0.009);
-  // Fine: late inspiration only. Coarse: starts early, reaches expiration.
+  const stridor = render("stridor");
   expect(
     fine.events.every((e) => {
       const u = (e.t % fine.T) / fine.ti;
@@ -72,12 +114,12 @@ test("engine: sounds meet their acoustic definitions", () => {
     }),
   ).toBe(true);
   expect(coarse.events.some((e) => !inspiratory(coarse, e))).toBe(true);
-
-  const stridor = render("stridor");
-  expect(stridor.events.every((e) => inspiratory(stridor, e))).toBe(true);
-  const rub = render("rub");
-  const inward = rub.events.filter((e) => inspiratory(rub, e)).length;
-  expect(inward * 2).toBe(rub.events.length);
+  for (const r of [stridor, render("rub"), render("rhonchi")]) {
+    expect(r.events.some((e) => inspiratory(r, e))).toBe(true);
+    expect(r.events.some((e) => !inspiratory(r, e))).toBe(true);
+  }
+  const w = render("wheeze");
+  expect(w.events.every((e) => !inspiratory(w, e))).toBe(true);
 });
 
 test("engine: loudness carries meaning and renders repeat exactly", () => {
@@ -93,7 +135,7 @@ test("engine: loudness carries meaning and renders repeat exactly", () => {
   expect(rms(heard("effusion", "pRL").data)).toBeLessThan(
     0.1 * rms(heard("effusion", "pLL").data),
   );
-  expect(render("coarse").data).toEqual(render("coarse").data);
+  expect(render("squawk").data).toEqual(render("squawk").data);
 });
 
 test("library: references resolve", () => {
@@ -111,6 +153,8 @@ test("library: references resolve", () => {
 test("page: every sound opens, and play / pause works", async ({ page }) => {
   const errors = trackErrors(page);
   await page.goto("/pages/lung-sounds.html");
+  await expect(page.locator("html")).toHaveAttribute("data-clips", "ready");
+  await expect(page.locator("#audioError")).toBeHidden();
   for (const k of Object.keys(L.SOUNDS)) {
     await page.click(`.lib-item[data-k="${k}"]`);
     await expect(page.locator("#monName")).toHaveText(L.SOUNDS[k].name);

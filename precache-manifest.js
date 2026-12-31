@@ -129,6 +129,12 @@ self.__PRECACHE = [
   "fonts/dm-mono-500.woff2",
   "fonts/fonts.css",
   "fonts/inter-var.woff2",
+  "sounds/lung/coarse-crackles.wav",
+  "sounds/lung/fine-crackles.wav",
+  "sounds/lung/pleural-rub.wav",
+  "sounds/lung/rhonchi.wav",
+  "sounds/lung/stridor.wav",
+  "sounds/lung/wheeze.wav",
   "vendor/chart-4.5.1.umd.min.js",
   "vendor/jspdf-2.5.2.umd.min.js",
   "vendor/supabase-js-2.110.0.mjs",
@@ -201,4 +207,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "f34178ab6b";
+self.__PRECACHE_VERSION = "5bb53b7890";
