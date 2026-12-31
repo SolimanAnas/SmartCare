@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Baseline CSP (GitHub Pages can't send headers). Scripts live in files, so
+         'unsafe-inline' is not needed for script-src. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>SmartCare · Lung Sounds Simulator</title>
+    <meta
+      name="description"
+      content="Lung sounds simulator for EMS and nursing: place a virtual stethoscope on 14 chest sites, hear 14 lung sounds and 14 patient cases, read the live phonogram and spectrogram, and test yourself."
+    />
+    <meta
+      name="keywords"
+      content="SmartCare, lung sounds, auscultation, wheeze, crackles, rhonchi, stridor, pleural rub, breath sounds, EMS, paramedic, nursing, simulator"
+    />
+    <meta name="author" content="Soliman Anas" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#07111f" />
+
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://solimananas.github.io/SmartCare/pages/lung-sounds"
+    />
+    <meta property="og:title" content="SmartCare · Lung Sounds Simulator" />
+    <meta
+      property="og:description"
+      content="Lung sounds simulator for EMS and nursing: place a virtual stethoscope on 14 chest sites, hear 14 lung sounds and 14 patient cases, read the live phonogram and spectrogram, and test yourself."
+    />
+    <meta
+      property="og:image"
+      content="https://solimananas.github.io/SmartCare/images/og.jpg"
+    />
+    <meta property="og:image:width" content="1538" />
+    <meta property="og:image:height" content="1022" />
+    <meta
+      property="og:image:alt"
+      content="SmartCare · Clinical Learning Platform"
+    />
+    <meta property="og:site_name" content="SmartCare" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="SmartCare · Lung Sounds Simulator" />
+    <meta
+      name="twitter:description"
+      content="Lung sounds simulator for EMS and nursing: place a virtual stethoscope on 14 chest sites, hear 14 lung sounds and 14 patient cases, read the live phonogram and spectrogram, and test yourself."
+    />
+    <meta
+      name="twitter:image"
+      content="https://solimananas.github.io/SmartCare/images/og.jpg"
+    />
+    <link
+      rel="canonical"
+      href="https://solimananas.github.io/SmartCare/pages/lung-sounds"
+    />
+
+    <!-- Favicon & Brand Icons -->
+    <link rel="icon" type="image/x-icon" href="../favicon.ico" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="../icons/icon-96x96.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="192x192"
+      href="../icons/icon-192x192.png"
+    />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="512x512"
+      href="../icons/icon.png"
+    />
+    <link rel="shortcut icon" href="../icons/icon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="../icons/icon.png" />
+
+    <link
+      rel="preload"
+      href="../fonts/inter-var.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="../fonts/fonts.css" />
+    <link rel="stylesheet" href="lung-sounds.css" />
+    <!-- lung-sounds.js applies the saved theme straight away, so it is not deferred. -->
+    <script src="lung-sounds.js"></script>
+    <script src="lung-engine.js" defer></script>
+    <script src="lung-library.js" defer></script>
+  </head>
+  <body>
+    <header class="app-header">
+      <a class="icon-btn" href="ems-tools.html" aria-label="Back to EMS tools"
+        ><svg class="ico" aria-hidden="true" focusable="false">
+          <use href="../icons/sprite.svg#arrow-left" /></svg
+      ></a>
+      <h1 class="hdr-title">Lung Sounds</h1>
+      <div class="seg" role="group" aria-label="Mode" id="modes">
+        <button type="button" data-v="sounds" aria-pressed="true">
+          Sounds
+        </button>
+        <button type="button" data-v="patients" aria-pressed="false">
+          Patients
+        </button>
+        <button type="button" data-v="quiz" aria-pressed="false">Quiz</button>
+      </div>
+      <button
+        type="button"
+        class="icon-btn"
+        id="themeBtn"
+        aria-label="Switch to light theme"
+      >
+        <svg class="ico" aria-hidden="true" focusable="false">
+          <use href="../icons/sprite.svg#moon" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="lab" id="lab">
+      <nav class="lib" id="lib" aria-label="Library"></nav>
+
+      <main>
+        <section class="panel quiz" id="quiz" aria-labelledby="qTitle" hidden>
+          <div class="q-top">
+            <div class="seg" role="group" aria-label="Quiz type" id="qKinds">
+              <button type="button" data-v="sound" aria-pressed="true">
+                Name the sound
+              </button>
+              <button type="button" data-v="patient" aria-pressed="false">
+                Examine a patient
+              </button>
+            </div>
+            <p class="q-score" id="qScore"></p>
+          </div>
+          <h2 id="qTitle" style="margin-top: 14px"></h2>
+          <p class="lead" id="qPrompt"></p>
+          <div class="q-opts" id="qOpts"></div>
+          <div class="q-result" id="qResult" role="status"></div>
+          <div class="q-actions" id="qActions" hidden>
+            <button type="button" class="btn primary" id="qNext">
+              Next question
+            </button>
+            <button type="button" class="btn" id="qStudy">
+              Study this one
+            </button>
+          </div>
+        </section>
+
+        <div class="stage" id="stage">
+          <section class="panel chest" id="chest" aria-label="Chest">
+            <div class="chest-top">
+              <p id="chestHint"></p>
+              <div class="seg" role="group" aria-label="Chest view" id="views">
+                <button type="button" data-v="front" aria-pressed="true">
+                  Front
+                </button>
+                <button type="button" data-v="back" aria-pressed="false">
+                  Back
+                </button>
+              </div>
+            </div>
+            <div class="torso" id="torso">
+              <svg viewBox="0 0 360 330" aria-hidden="true" focusable="false">
+                <defs>
+                  <radialGradient id="tissue" cx=".35" cy=".4" r=".75">
+                    <stop stop-color="#f2aba0" />
+                    <stop offset=".58" stop-color="#cf6d75" />
+                    <stop offset="1" stop-color="#8b3c57" />
+                  </radialGradient>
+                  <linearGradient id="air">
+                    <stop stop-color="#988d87" />
+                    <stop offset=".42" stop-color="#fff1d9" />
+                    <stop offset="1" stop-color="#b8a69b" />
+                  </linearGradient>
+                  <clipPath id="outline"></clipPath>
+                </defs>
+                <path
+                  class="skin"
+                  d="M144 -4 C146 26 142 44 122 53 C92 64 42 62 20 92 C4 116 2 150 0 190 L0 334 H360 V190 C358 150 356 116 340 92 C318 62 268 64 238 53 C218 44 214 26 216 -4 Z"
+                />
+                <path
+                  class="skin"
+                  fill="none"
+                  style="fill: none"
+                  d="M36 158 C44 210 48 262 44 334 M324 158 C316 210 312 262 316 334"
+                />
+                <text class="side" x="14" y="318" id="sideL">R</text>
+                <text class="side" x="338" y="318" id="sideR">L</text>
+                <g id="lungs">
+                  <g id="lungArt">
+                    <g
+                      id="tissues"
+                      fill="url(#tissue)"
+                      stroke="#ffb6a5"
+                      stroke-width="1.2"
+                    >
+                      <path
+                        d="M122 38C107 17 74 50 58 81Q36 125 41 181Q41 202 63 194C95 181 126 190 133 164Q138 134 125 105C118 86 135 59 122 38Z"
+                      />
+                      <path
+                        d="M178 38C193 17 226 50 242 81Q264 125 259 181Q259 202 237 194C201 180 176 191 171 169Q195 151 183 133C160 112 182 99 175 75Q170 51 178 38Z"
+                      />
+                    </g>
+                    <path
+                      class="fissures"
+                      d="M49 108Q96 117 122 98M125 88Q103 145 44 165M178 92Q202 148 256 165"
+                    />
+                    <g
+                      clip-path="url(#outline)"
+                      id="branches"
+                      fill="none"
+                      stroke="#ffe6cf"
+                      stroke-linecap="round"
+                      opacity=".75"
+                    ></g>
+                  </g>
+                </g>
+                <g id="airway">
+                  <rect
+                    x="170"
+                    y="8"
+                    width="20"
+                    height="96"
+                    rx="8"
+                    fill="url(#air)"
+                  />
+                  <path
+                    d="M172 14V98M188 14V98"
+                    stroke="#8e6860"
+                    stroke-width="3"
+                    stroke-dasharray="2 4"
+                  />
+                  <path
+                    d="M180 94V106L148 135M180 106L212 135"
+                    stroke="#f5ddc5"
+                    stroke-linecap="round"
+                    stroke-width="10"
+                    fill="none"
+                  />
+                </g>
+                <g class="bones" id="bones"></g>
+              </svg>
+              <div id="sites"></div>
+            </div>
+            <p class="site-name" id="siteName"></p>
+          </section>
+
+          <div>
+            <section class="monitor" aria-labelledby="monName">
+              <div class="mon-top">
+                <h2 id="monName"></h2>
+                <span class="pill" id="monPill"></span>
+                <span class="phase" id="phase">Ready</span>
+              </div>
+              <div class="screen" id="screen">
+                <canvas
+                  id="wave"
+                  role="img"
+                  aria-label="Phonogram of one breath"
+                ></canvas>
+                <canvas
+                  id="spec"
+                  role="img"
+                  aria-label="Spectrogram of one breath, 0 to 1600 hertz"
+                ></canvas>
+                <span
+                  class="screen-label"
+                  style="top: 6px"
+                  id="breathNo"
+                ></span>
+                <div id="cursor"></div>
+              </div>
+              <div class="hint-cover" id="cover" hidden>
+                <p style="margin-bottom: 10px">
+                  The trace is hidden so you answer by ear.
+                </p>
+                <button type="button" class="btn" id="hintBtn">
+                  Show the trace as a hint
+                </button>
+              </div>
+              <dl class="nums" id="nums">
+                <div>
+                  <dt>Rate</dt>
+                  <dd id="nRate"></dd>
+                </div>
+                <div>
+                  <dt>I:E</dt>
+                  <dd id="nIE"></dd>
+                </div>
+                <div>
+                  <dt>Strongest frequency</dt>
+                  <dd id="nHz"></dd>
+                </div>
+              </dl>
+              <div class="transport">
+                <button type="button" class="btn primary" id="playBtn">
+                  <svg class="ico" aria-hidden="true" focusable="false">
+                    <use href="../icons/sprite.svg#play" /></svg
+                  ><span id="playLbl">Listen</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn"
+                  id="markBtn"
+                  aria-pressed="true"
+                >
+                  <svg class="ico" aria-hidden="true" focusable="false">
+                    <use href="../icons/sprite.svg#tag" /></svg
+                  >Mark added sounds
+                </button>
+                <label class="vol"
+                  ><svg class="ico" aria-hidden="true" focusable="false">
+                    <use href="../icons/sprite.svg#volume-2" /></svg
+                  ><span class="sr-only">Volume</span
+                  ><input type="range" id="vol" min="0" max="100" value="60"
+                /></label>
+              </div>
+              <p class="error" id="audioError" role="alert" hidden></p>
+            </section>
+
+            <section
+              class="panel controls"
+              aria-label="Stethoscope and breathing"
+            >
+              <div class="ctl">
+                <span>Chest piece</span>
+                <div
+                  class="seg"
+                  role="group"
+                  aria-label="Chest piece"
+                  id="pieces"
+                >
+                  <button type="button" data-v="diaphragm" aria-pressed="true">
+                    Diaphragm
+                  </button>
+                  <button type="button" data-v="bell" aria-pressed="false">
+                    Bell
+                  </button>
+                  <button type="button" data-v="wide" aria-pressed="false">
+                    Unfiltered
+                  </button>
+                </div>
+                <p>Diaphragm favours high pitch, bell low pitch.</p>
+              </div>
+              <div class="ctl learn-only">
+                <span>Added sounds</span>
+                <div
+                  class="seg"
+                  role="group"
+                  aria-label="Added sounds"
+                  id="sevs"
+                >
+                  <button type="button" data-v="0.45" aria-pressed="false">
+                    Subtle
+                  </button>
+                  <button type="button" data-v="1" aria-pressed="true">
+                    Typical
+                  </button>
+                  <button type="button" data-v="1.6" aria-pressed="false">
+                    Marked
+                  </button>
+                </div>
+              </div>
+              <div class="ctl">
+                <label for="rate">Breathing rate <b id="rateVal"></b></label>
+                <input type="range" id="rate" min="8" max="60" />
+              </div>
+              <div class="ctl">
+                <span>Heart sounds</span>
+                <div
+                  class="seg"
+                  role="group"
+                  aria-label="Heart sounds"
+                  id="hearts"
+                >
+                  <button type="button" data-v="off" aria-pressed="true">
+                    Off
+                  </button>
+                  <button type="button" data-v="on" aria-pressed="false">
+                    On
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <section
+          class="panel details"
+          id="details"
+          aria-label="Clinical notes"
+        ></section>
+
+        <div class="foot">
+          <p>
+            <strong>Use headphones.</strong> Phone and laptop speakers cannot
+            reproduce the low pitch of normal breath sounds. Start at a low
+            volume.
+          </p>
+          <p>
+            All audio is synthesised for teaching. It follows published acoustic
+            definitions but it is not a patient recording and not a diagnostic
+            tool. Always follow local protocols and medical direction.
+          </p>
+          <p>
+            Sources:
+            <a
+              href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4518345/"
+              rel="noopener"
+              >Sarkar et al., Auscultation of the respiratory system (2015)</a
+            >
+            ·
+            <a
+              href="https://www.gla.ac.uk/media/Media_363722_smxx.pdf#page=32"
+              rel="noopener"
+              >University of Glasgow clinical examination guide</a
+            >
+          </p>
+        </div>
+      </main>
+    </div>
+    <p class="sr-only" role="status" id="announce"></p>
+  </body>
+</html>

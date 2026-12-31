@@ -93,6 +93,11 @@ self.__PRECACHE = [
   "pages/itls-chapter.html",
   "pages/itls.html",
   "pages/login.html",
+  "pages/lung-engine.js",
+  "pages/lung-library.js",
+  "pages/lung-sounds.css",
+  "pages/lung-sounds.html",
+  "pages/lung-sounds.js",
   "pages/mci.html",
   "pages/med-index.html",
   "pages/medical-asm.html",
@@ -196,4 +201,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "41675ec743";
+self.__PRECACHE_VERSION = "f34178ab6b";

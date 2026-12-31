@@ -1,0 +1,991 @@
+/**
+ * SmartCare Lung Sounds: clinical content.
+ * SOUNDS are single sounds heard in isolation. PATIENTS map a sound recipe to
+ * every auscultation site, so moving the stethoscope matters. All audio comes
+ * from lung-engine.js.
+ *
+ * Definitions and timing follow Sarkar et al., "Auscultation of the
+ * respiratory system", Ann Thorac Med 2015;10:158-168.
+ */
+const LUNG_LIBRARY = (() => {
+  "use strict";
+
+  // x / y: position on the 360 x 330 chest drawing. Anterior view: the
+  // patient's right is on the left of the picture. Posterior: the reverse.
+  const SITES = {
+    trachea: {
+      view: "front",
+      x: 180,
+      y: 38,
+      name: "Trachea",
+      normal: "tracheal",
+    },
+    manubrium: {
+      view: "front",
+      x: 180,
+      y: 92,
+      name: "Manubrium",
+      normal: "bronchial",
+    },
+    aRU: {
+      view: "front",
+      x: 126,
+      y: 116,
+      name: "Right upper, 2nd intercostal space",
+      normal: "vesicular",
+    },
+    aLU: {
+      view: "front",
+      x: 234,
+      y: 116,
+      name: "Left upper, 2nd intercostal space",
+      normal: "vesicular",
+    },
+    aRM: {
+      view: "front",
+      x: 120,
+      y: 178,
+      name: "Right middle, 4th intercostal space",
+      normal: "vesicular",
+    },
+    aLM: {
+      view: "front",
+      x: 246,
+      y: 178,
+      name: "Left middle, 4th intercostal space",
+      normal: "vesicular",
+    },
+    aRL: {
+      view: "front",
+      x: 88,
+      y: 236,
+      name: "Right lower, mid-axillary line",
+      normal: "vesicular",
+    },
+    aLL: {
+      view: "front",
+      x: 272,
+      y: 236,
+      name: "Left lower, mid-axillary line",
+      normal: "vesicular",
+    },
+    pLU: {
+      view: "back",
+      x: 122,
+      y: 100,
+      name: "Left upper back",
+      normal: "vesicular",
+    },
+    pRU: {
+      view: "back",
+      x: 238,
+      y: 100,
+      name: "Right upper back",
+      normal: "vesicular",
+    },
+    pLM: {
+      view: "back",
+      x: 148,
+      y: 160,
+      name: "Left, between scapula and spine",
+      normal: "bronchovesicular",
+    },
+    pRM: {
+      view: "back",
+      x: 212,
+      y: 160,
+      name: "Right, between scapula and spine",
+      normal: "bronchovesicular",
+    },
+    pLL: {
+      view: "back",
+      x: 112,
+      y: 228,
+      name: "Left base, back",
+      normal: "vesicular",
+    },
+    pRL: {
+      view: "back",
+      x: 248,
+      y: 228,
+      name: "Right base, back",
+      normal: "vesicular",
+    },
+  };
+
+  // ── ADDED-SOUND INGREDIENTS ─────────────────────────────────
+  const poly = (amp) => ({
+    type: "wheeze",
+    amp,
+    voices: [
+      ["E", 432, 0.04, 0.92, 1],
+      ["E", 587, 0.12, 0.88, 0.7],
+      ["E", 764, 0.2, 0.8, 0.45],
+    ],
+  });
+  const polyBoth = (amp) => ({
+    type: "wheeze",
+    amp,
+    voices: poly(amp).voices.concat([
+      ["I", 498, 0.25, 0.9, 0.55],
+      ["I", 655, 0.4, 0.92, 0.35],
+    ]),
+  });
+  const mono = (amp) => ({
+    type: "wheeze",
+    amp,
+    voices: [
+      ["I", 446, 0.3, 0.92, 0.6],
+      ["E", 446, 0.05, 0.85, 1],
+    ],
+  });
+  const rhonchi = (amp) => ({
+    type: "rhonchus",
+    amp,
+    voices: [
+      ["I", 142, 0.2, 0.85, 0.7],
+      ["E", 134, 0.04, 0.5, 1],
+      ["E", 151, 0.42, 0.85, 0.75],
+    ],
+  });
+  const stridor = (amp) => ({
+    type: "stridor",
+    amp,
+    voices: [["I", 640, 0.04, 0.97, 1]],
+  });
+  const fine = (amp, n, from) => ({
+    type: "crackles",
+    fine: true,
+    amp,
+    zones: [["I", from == null ? 0.52 : from, 0.98, n]],
+  });
+  const coarse = (amp, n) => ({
+    type: "crackles",
+    fine: false,
+    amp,
+    zones: [
+      ["I", 0.06, 0.66, n],
+      ["E", 0.08, 0.6, Math.max(1, Math.round(n / 3))],
+    ],
+  });
+  const rub = (amp) => ({ type: "rub", amp });
+  const squawk = (amp) => ({ type: "squawk", amp });
+
+  const at = (site, extra) =>
+    Object.assign({ breath: SITES[site].normal }, extra);
+
+  // ── SOUNDS ──────────────────────────────────────────────────
+  const SOUNDS = {
+    vesicular: {
+      name: "Vesicular",
+      group: "Normal",
+      tone: "normal",
+      recipe: { breath: "vesicular" },
+      rr: 15,
+      ie: 1.6,
+      sites: [
+        "aRU",
+        "aLU",
+        "aRM",
+        "aLM",
+        "aRL",
+        "aLL",
+        "pRU",
+        "pLU",
+        "pRL",
+        "pLL",
+      ],
+      listen:
+        "A soft, low-pitched rustle that builds through inspiration, runs straight into expiration and fades out early.",
+      facts: [
+        ["Pitch", "Low; energy falls away above 100–200 Hz"],
+        ["Timing", "Inspiration sounds longer than expiration, no gap"],
+        ["Best heard", "Most of the chest wall, front and back"],
+      ],
+      why: "Turbulent flow in the larger airways, filtered by air-filled lung and the chest wall, which strip out the higher frequencies.",
+      causes: [
+        "Normal over the peripheral lung",
+        "Louder in children and thin adults",
+        "Quieter with obesity or shallow breathing",
+      ],
+      act: "Compare the same spot on each side. A difference between sides matters more than overall loudness.",
+      alike: [
+        [
+          "bronchial",
+          "Bronchial is louder, hollow, with a gap and a long expiration.",
+        ],
+        ["diminished", "Same quality, but much quieter."],
+      ],
+    },
+    bronchovesicular: {
+      name: "Bronchovesicular",
+      group: "Normal",
+      tone: "normal",
+      recipe: { breath: "bronchovesicular" },
+      rr: 15,
+      ie: 1.4,
+      sites: ["pRM", "pLM"],
+      listen:
+        "Between vesicular and bronchial in pitch and loudness. Inspiration and expiration last about the same time.",
+      facts: [
+        ["Pitch", "Intermediate"],
+        ["Timing", "Inspiration and expiration about equal"],
+        ["Best heard", "Beside the upper sternum and between the scapulae"],
+      ],
+      why: "The main bronchi lie close to the chest wall here, so less of the sound is filtered out.",
+      causes: [
+        "Normal near the main bronchi",
+        "Abnormal at the lung edges: think early consolidation",
+      ],
+      act: "Heard away from the central chest, treat it as a clue to consolidation and compare sides.",
+      alike: [
+        ["vesicular", "Vesicular is softer and its expiration fades early."],
+        ["bronchial", "Bronchial is louder with a clear gap between phases."],
+      ],
+    },
+    bronchial: {
+      name: "Bronchial",
+      group: "Normal",
+      tone: "caution",
+      pill: "Depends on site",
+      recipe: { breath: "bronchial" },
+      rr: 15,
+      ie: 1.8,
+      sites: ["manubrium"],
+      listen:
+        "Hollow, like air blown through a tube. Notice the short silence after inspiration, then a louder, longer expiration.",
+      facts: [
+        ["Pitch", "High, with a hollow resonance"],
+        ["Timing", "Expiration longer than inspiration, distinct gap"],
+        ["Best heard", "Over the manubrium"],
+      ],
+      why: "Airless, solid lung carries the higher-pitched airway sound to the chest wall instead of filtering it.",
+      causes: [
+        "Normal over the manubrium",
+        "Elsewhere: consolidation, as in lobar pneumonia",
+        "Just above a pleural effusion",
+        "Collapse with a patent bronchus, dense fibrosis",
+      ],
+      act: "Over peripheral lung this is abnormal. Look for fever, dull percussion and crackles, and check oxygenation.",
+      alike: [
+        ["tracheal", "Tracheal is harsher and louder, with equal phases."],
+        ["vesicular", "Vesicular has no gap and a short expiration."],
+      ],
+    },
+    tracheal: {
+      name: "Tracheal",
+      group: "Normal",
+      tone: "normal",
+      recipe: { breath: "tracheal" },
+      rr: 15,
+      ie: 1.4,
+      sites: ["trachea"],
+      listen:
+        "Loud, harsh airflow in both phases with a clear gap between them. This is what unfiltered airway sound is like.",
+      facts: [
+        ["Pitch", "Broad, 100–1500 Hz, falling off above about 800 Hz"],
+        ["Timing", "Both phases equal, with a distinct gap"],
+        ["Best heard", "Over the trachea, above the sternal notch"],
+      ],
+      why: "The stethoscope sits almost on the airway, so there is no lung in between to filter the sound.",
+      causes: [
+        "Normal over the trachea",
+        "A tonal, musical note here suggests stridor",
+      ],
+      act: "Listen at the neck when you suspect upper airway obstruction, or to tell stridor from wheeze.",
+      alike: [
+        ["bronchial", "Bronchial is softer and its expiration is longer."],
+        ["stridor", "Stridor is musical and mainly inspiratory."],
+      ],
+    },
+    diminished: {
+      name: "Diminished",
+      group: "Reduced",
+      tone: "caution",
+      recipe: { breath: "vesicular", level: 0.3 },
+      rr: 18,
+      ie: 1.6,
+      sites: ["aRL", "aLL", "pRL", "pLL"],
+      listen:
+        "The normal rustle, but faint. Switch between this and vesicular without touching the volume.",
+      facts: [
+        ["Pitch", "As vesicular"],
+        ["Timing", "As vesicular; expiration may be inaudible"],
+        ["Best heard", "Compare left with right at the same level"],
+      ],
+      why: "Less air is moving, or something is sitting between the lung and your stethoscope.",
+      causes: [
+        "Shallow breathing, tiredness or sedation",
+        "Hyperinflation in COPD",
+        "Pleural effusion, haemothorax or pneumothorax",
+        "Blocked bronchus; obesity",
+      ],
+      act: "One side: think pneumothorax, fluid, a blocked bronchus or a tube in too far. Both sides with distress: think tiring patient.",
+      alike: [
+        ["vesicular", "Same sound at normal loudness."],
+        ["absent", "Absent means no airflow is heard at all."],
+      ],
+    },
+    absent: {
+      name: "Absent",
+      group: "Reduced",
+      tone: "critical",
+      recipe: { breath: "vesicular", level: 0 },
+      rr: 24,
+      ie: 1.6,
+      sites: ["aLU", "aLM", "aLL"],
+      heart: 0.05,
+      listen:
+        "Silence where there should be breath sounds. You may hear only distant heart sounds. Confirm on the other side.",
+      facts: [
+        ["Pitch", "None"],
+        ["Timing", "Chest moves, or should move, with no sound"],
+        ["Best heard", "Compare sides at every level"],
+      ],
+      why: "No air is reaching that lung, or air or fluid in the pleural space blocks the sound.",
+      causes: [
+        "Pneumothorax or large haemothorax",
+        "Massive effusion",
+        "Complete bronchial obstruction",
+        "Endotracheal tube in the opposite main bronchus",
+        "Both sides: life-threatening asthma, or apnoea",
+      ],
+      act: "Treat as time-critical. Reassess airway and breathing now, look for tension pneumothorax, and check tube position if intubated.",
+      alike: [["diminished", "Diminished still has a faint rustle."]],
+    },
+    wheeze: {
+      name: "Wheeze, polyphonic",
+      group: "Continuous",
+      tone: "caution",
+      recipe: {
+        breath: "vesicular",
+        level: 0.8,
+        exp: 0.5,
+        aud: 1,
+        add: [poly(0.25)],
+      },
+      rr: 20,
+      ie: 2.6,
+      sites: ["aRU", "aLU", "aRM", "aLM", "pRL", "pLL"],
+      listen:
+        "Several musical notes overlapping through a long expiration. They start at slightly different moments.",
+      facts: [
+        ["Pitch", "High; dominant frequency 400 Hz or more"],
+        ["Duration", "Continuous, usually longer than 80–100 ms"],
+        ["Timing", "Mostly expiratory; both phases when severe"],
+        ["Best heard", "Across the chest, also at the mouth"],
+      ],
+      why: "Airway walls flutter when narrowed airways are close to shutting. Many airways narrowing at once give many notes.",
+      causes: [
+        "Asthma",
+        "COPD exacerbation",
+        "Anaphylaxis",
+        "Heart failure (“cardiac asthma”)",
+        "Bronchiolitis in infants",
+      ],
+      act: "Loudness does not measure severity. A wheeze that fades while the patient tires is a warning, not an improvement.",
+      alike: [
+        ["wheezeMono", "One fixed note in one place: think local blockage."],
+        [
+          "rhonchi",
+          "Rhonchi are low and snoring, and often shift with a cough.",
+        ],
+        ["stridor", "Stridor is inspiratory and loudest over the neck."],
+      ],
+    },
+    wheezeMono: {
+      name: "Wheeze, monophonic",
+      group: "Continuous",
+      tone: "caution",
+      recipe: {
+        breath: "vesicular",
+        level: 0.75,
+        exp: 0.5,
+        aud: 0.9,
+        add: [mono(0.27)],
+      },
+      rr: 20,
+      ie: 2.2,
+      sites: ["aRM", "pRM"],
+      listen:
+        "A single note that keeps the same pitch every breath, heard in both phases but only over one area.",
+      facts: [
+        ["Pitch", "High; one dominant note, 400 Hz or more"],
+        ["Duration", "Continuous"],
+        ["Timing", "Expiratory, or both phases"],
+        ["Best heard", "Over the affected bronchus"],
+      ],
+      why: "One larger airway is partly blocked at a fixed point, so there is only one source and one note.",
+      causes: [
+        "Inhaled foreign body",
+        "Tumour",
+        "Mucus plug",
+        "Bronchial stenosis",
+      ],
+      act: "In a child with sudden cough or choking, a one-sided wheeze is a foreign body until shown otherwise.",
+      alike: [["wheeze", "Many notes across the chest: think asthma or COPD."]],
+    },
+    rhonchi: {
+      name: "Rhonchi",
+      group: "Continuous",
+      tone: "caution",
+      recipe: {
+        breath: "vesicular",
+        level: 0.7,
+        exp: 0.5,
+        aud: 0.9,
+        add: [rhonchi(0.42)],
+      },
+      rr: 18,
+      ie: 2.2,
+      sites: ["aRU", "aLU", "pRM", "pLM"],
+      listen:
+        "A low, rough rumble, like snoring, in both phases. You can sometimes feel it through the chest wall.",
+      facts: [
+        ["Pitch", "Low; about 200 Hz or less, typically near 150 Hz"],
+        ["Duration", "Continuous, longer than 250 ms"],
+        ["Timing", "Both phases, often louder in expiration"],
+        ["Best heard", "Over the large central airways"],
+      ],
+      why: "Secretions and narrowing in the large airways vibrate as air passes.",
+      causes: ["Bronchitis", "COPD", "Retained secretions", "Bronchiectasis"],
+      act: "Ask the patient to cough and listen again. Rhonchi that clear or move point to secretions; suction if they cannot clear them.",
+      alike: [
+        ["wheeze", "Wheeze is higher and musical."],
+        ["coarse", "Coarse crackles are separate pops, not a held note."],
+        ["rub", "A rub grates and does not change with coughing."],
+      ],
+    },
+    stridor: {
+      name: "Stridor",
+      group: "Continuous",
+      tone: "critical",
+      recipe: { breath: "tracheal", level: 0.5, add: [stridor(0.42)] },
+      rr: 24,
+      ie: 1.3,
+      sites: ["trachea"],
+      listen:
+        "A loud, harsh, musical note on breathing in. Often audible without a stethoscope and loudest over the neck.",
+      facts: [
+        ["Pitch", "High, loud and tonal"],
+        [
+          "Timing",
+          "Inspiratory above the thoracic inlet; both phases if fixed",
+        ],
+        ["Best heard", "Over the neck, louder than over the chest"],
+      ],
+      why: "Breathing in lowers pressure inside the upper airway and pulls a narrowed segment further shut.",
+      causes: [
+        "Croup, epiglottitis",
+        "Foreign body",
+        "Anaphylaxis with laryngeal oedema",
+        "Airway burn or trauma",
+        "After extubation",
+      ],
+      act: "Emergency. Keep the patient calm and in the position they choose, give oxygen, avoid examining the throat, and call for advanced airway help early.",
+      alike: [
+        ["wheeze", "Wheeze is mainly expiratory and louder over the chest."],
+        ["tracheal", "Normal tracheal sound is rushing air without a note."],
+      ],
+    },
+    squawk: {
+      name: "Squawk",
+      group: "Continuous",
+      tone: "caution",
+      recipe: {
+        breath: "vesicular",
+        level: 0.8,
+        add: [
+          squawk(0.34),
+          Object.assign(fine(0.3, 5, 0.42), { zones: [["I", 0.42, 0.68, 5]] }),
+        ],
+      },
+      rr: 18,
+      ie: 1.6,
+      sites: ["pRL", "pLL"],
+      listen:
+        "A few crackles, then one short squeak near the end of inspiration.",
+      facts: [
+        ["Pitch", "Fundamental 200–300 Hz"],
+        ["Duration", "Less than 200 ms"],
+        ["Timing", "Late inspiration, often after crackles"],
+      ],
+      why: "A small airway snaps open and its walls oscillate briefly.",
+      causes: [
+        "Hypersensitivity pneumonitis",
+        "Pneumonia",
+        "Bronchiolitis obliterans",
+        "Other interstitial lung disease",
+      ],
+      act: "Uncommon. In an unwell patient without known lung fibrosis, consider pneumonia.",
+      alike: [
+        ["wheezeMono", "A wheeze lasts far longer."],
+        ["fine", "Fine crackles have no musical note."],
+      ],
+    },
+    fine: {
+      name: "Fine crackles",
+      group: "Discontinuous",
+      tone: "caution",
+      recipe: { breath: "vesicular", level: 0.75, add: [fine(0.4, 17)] },
+      rr: 18,
+      ie: 1.6,
+      sites: ["pRL", "pLL"],
+      listen:
+        "A shower of tiny, high, evenly spaced clicks near the end of inspiration, like opening Velcro. Expiration is clean.",
+      facts: [
+        ["Shape", "Initial deflection 0.7 ms, two cycles in 5 ms"],
+        ["Pitch", "High and short"],
+        ["Timing", "Mid to late inspiration, repeating each breath"],
+        ["Best heard", "Lung bases, at the back"],
+      ],
+      why: "Small airways that closed during expiration pop open one after another as the lung fills.",
+      causes: [
+        "Pulmonary fibrosis",
+        "Early heart failure",
+        "Resolving pneumonia",
+        "Atelectasis",
+      ],
+      act: "They do not clear with coughing. New basal crackles with breathlessness: sit the patient up and look for heart failure.",
+      alike: [
+        ["coarse", "Coarse crackles are lower, longer, fewer and earlier."],
+        ["rub", "A rub is heard in both phases."],
+      ],
+    },
+    coarse: {
+      name: "Coarse crackles",
+      group: "Discontinuous",
+      tone: "caution",
+      recipe: { breath: "vesicular", level: 0.75, add: [coarse(0.55, 9)] },
+      rr: 20,
+      ie: 1.7,
+      sites: ["pRL", "pLL", "aRL", "aLL"],
+      listen:
+        "Fewer, louder, lower pops that start early in inspiration and carry into expiration, like water bubbling.",
+      facts: [
+        ["Shape", "Initial deflection 1.5 ms, two cycles in 10 ms"],
+        ["Pitch", "Lower and longer than fine"],
+        ["Timing", "Early to mid inspiration, some in expiration"],
+        ["Best heard", "Over the affected area; can reach the mouth"],
+      ],
+      why: "Air bubbles through secretions, or larger airways open and close intermittently.",
+      causes: [
+        "Pulmonary oedema",
+        "Pneumonia",
+        "Bronchiectasis",
+        "COPD",
+        "Aspiration",
+      ],
+      act: "Ask for a cough and listen again. If the patient cannot clear secretions, suction and support oxygenation.",
+      alike: [
+        ["fine", "Fine crackles are shorter, higher and late."],
+        ["rhonchi", "Rhonchi are a held rumble, not separate pops."],
+      ],
+    },
+    rub: {
+      name: "Pleural friction rub",
+      group: "Discontinuous",
+      tone: "caution",
+      recipe: { breath: "vesicular", level: 0.55, add: [rub(0.75)] },
+      rr: 20,
+      ie: 1.5,
+      sites: ["aLL", "pLL"],
+      listen:
+        "A close, grating creak as the chest moves in, then the same pattern in reverse as it moves out.",
+      facts: [
+        ["Quality", "Non-musical, short explosive bursts"],
+        ["Timing", "Both phases; expiration mirrors inspiration"],
+        ["Best heard", "Small area, usually the lower side of the chest"],
+      ],
+      why: "Inflamed pleural surfaces catch and slip over each other instead of gliding.",
+      causes: [
+        "Pleurisy",
+        "Pneumonia reaching the pleura",
+        "Pulmonary embolism with infarction",
+        "Early effusion",
+      ],
+      act: "It stops on breath-holding; a pericardial rub does not. With breathlessness or risk factors, consider pulmonary embolism.",
+      alike: [
+        ["coarse", "Crackles may change after a cough and do not mirror."],
+        ["rhonchi", "Rhonchi are a rumbling note rather than a scrape."],
+      ],
+    },
+  };
+
+  // ── PATIENTS ────────────────────────────────────────────────
+  // `map` overrides the normal sound at a site; anything missing is normal.
+  const each = (ids, make) => {
+    const out = {};
+    ids.split(" ").forEach((id) => (out[id] = make(id)));
+    return out;
+  };
+  const LUNGS = "aRU aLU aRM aLM aRL aLL pRU pLU pRM pLM pRL pLL";
+  const RIGHT = "aRU aRM aRL pRU pRM pRL";
+  const LEFT = "aLU aLM aLL pLU pLM pLL";
+
+  const PATIENTS = {
+    normal: {
+      name: "Healthy adult",
+      tone: "normal",
+      stem: "A 28-year-old at a pre-employment check. No symptoms.",
+      rr: 14,
+      ie: 1.6,
+      map: {},
+      findings: [
+        "Tracheal and bronchial sounds in the midline, vesicular over the lungs",
+        "Equal on both sides at every level",
+      ],
+      exam: "Resonant percussion, trachea central, equal chest rise.",
+      act: "Learn this chest first. Every abnormal finding is a departure from it.",
+      alike: ["silent", "pneumothorax", "fibrosis"],
+    },
+    asthma: {
+      name: "Acute asthma",
+      tone: "caution",
+      stem: "A 22-year-old, breathless for two hours, speaking in short sentences.",
+      rr: 26,
+      ie: 2.8,
+      map: each(LUNGS, () => ({
+        breath: "vesicular",
+        level: 0.7,
+        exp: 0.6,
+        aud: 1,
+        add: [polyBoth(0.23)],
+      })),
+      findings: [
+        "Polyphonic wheeze over the whole chest, both sides",
+        "Long expiration; wheeze also in inspiration",
+      ],
+      exam: "Accessory muscle use, hyperinflated chest, tachycardia.",
+      act: "Oxygen if hypoxic and an inhaled bronchodilator by local protocol. Reassess often: exhaustion and falling air entry are danger signs.",
+      alike: ["copd", "foreignBody", "oedema"],
+    },
+    silent: {
+      name: "Life-threatening asthma, silent chest",
+      tone: "critical",
+      stem: "A known asthmatic, 31, now drowsy and unable to speak. The wheeze heard earlier has gone.",
+      rr: 30,
+      ie: 3,
+      map: each(LUNGS, () => ({
+        breath: "vesicular",
+        level: 0.12,
+        exp: 0.6,
+        aud: 0.8,
+        add: [Object.assign(poly(0.018), { quiet: true })],
+      })),
+      findings: [
+        "Almost no air entry anywhere, on either side",
+        "No useful wheeze: there is too little flow to make one",
+      ],
+      exam: "Drowsy, exhausted, poor chest movement, falling SpO₂.",
+      act: "Peri-arrest. Call for senior help now, give maximal bronchodilator therapy by protocol and prepare to support ventilation.",
+      alike: ["pneumothorax", "asthma", "copd"],
+    },
+    copd: {
+      name: "COPD exacerbation",
+      tone: "caution",
+      stem: "A 68-year-old smoker with three days of worse breathlessness and more sputum.",
+      rr: 24,
+      ie: 3.2,
+      map: Object.assign(
+        each("aRU aLU pRM pLM", () => ({
+          breath: "vesicular",
+          level: 0.45,
+          exp: 0.7,
+          aud: 1,
+          add: [rhonchi(0.32)],
+        })),
+        each("aRM aLM pRU pLU", () => ({
+          breath: "vesicular",
+          level: 0.4,
+          exp: 0.7,
+          aud: 1,
+          add: [poly(0.17)],
+        })),
+        each("aRL aLL pRL pLL", () => ({
+          breath: "vesicular",
+          level: 0.35,
+          exp: 0.7,
+          aud: 1,
+          add: [
+            {
+              type: "crackles",
+              fine: false,
+              amp: 0.3,
+              zones: [["I", 0.04, 0.35, 4]],
+            },
+          ],
+        })),
+      ),
+      findings: [
+        "Quiet breath sounds with a long expiration throughout",
+        "Rhonchi centrally, scattered wheeze",
+        "A few early inspiratory coarse crackles at the bases",
+      ],
+      exam: "Barrel chest, hyper-resonant percussion, pursed-lip breathing.",
+      act: "Titrate oxygen to the target range in your protocol, give bronchodilators, and watch for drowsiness from CO₂ retention.",
+      alike: ["asthma", "oedema", "pneumonia"],
+    },
+    pneumonia: {
+      name: "Right lower lobe pneumonia",
+      tone: "caution",
+      stem: "A 54-year-old with fever, productive cough and right-sided chest pain.",
+      rr: 26,
+      ie: 1.6,
+      map: {
+        pRL: { breath: "bronchial", level: 0.95, add: [coarse(0.42, 7)] },
+        aRL: { breath: "vesicular", level: 0.45, add: [coarse(0.38, 6)] },
+        pRM: at("pRM", { add: [coarse(0.18, 3)] }),
+      },
+      findings: [
+        "Bronchial breathing and coarse crackles at the right base",
+        "Left lung and right upper zone normal",
+      ],
+      exam: "Dull percussion and increased vocal resonance at the right base.",
+      act: "Check for sepsis, give oxygen to target, and give early antibiotics where your protocol allows.",
+      alike: ["effusion", "oedema", "fibrosis"],
+    },
+    oedema: {
+      name: "Acute pulmonary oedema",
+      tone: "critical",
+      stem: "A 74-year-old woken at night by breathlessness, sitting bolt upright, BP 190/110.",
+      rr: 30,
+      ie: 1.7,
+      map: Object.assign(
+        each("aRL aLL pRL pLL", () => ({
+          breath: "vesicular",
+          level: 0.65,
+          add: [
+            coarse(0.45, 8),
+            {
+              type: "crackles",
+              fine: true,
+              amp: 0.3,
+              zones: [["I", 0.2, 0.98, 14]],
+            },
+          ],
+        })),
+        each("aRM aLM pRM pLM", () => ({
+          breath: "vesicular",
+          level: 0.75,
+          add: [fine(0.32, 12, 0.4)],
+        })),
+      ),
+      findings: [
+        "Crackles on both sides, worst at the bases",
+        "They thin out toward the apices; the level shows how far fluid has risen",
+      ],
+      exam: "Sweaty, raised JVP, pink frothy sputum, possibly a third heart sound.",
+      act: "Sit upright, high-flow oxygen if hypoxic, early CPAP, and nitrates by protocol if blood pressure allows.",
+      alike: ["fibrosis", "pneumonia", "copd"],
+    },
+    fibrosis: {
+      name: "Pulmonary fibrosis",
+      tone: "caution",
+      stem: "A 70-year-old with a dry cough and slowly worsening breathlessness for over a year.",
+      rr: 22,
+      ie: 1.5,
+      map: Object.assign(
+        each("pRL pLL", (id) => at(id, { level: 0.8, add: [fine(0.42, 20)] })),
+        each("aRL aLL", (id) => at(id, { level: 0.85, add: [fine(0.3, 14)] })),
+      ),
+      findings: [
+        "Fine “Velcro” crackles late in inspiration at both bases",
+        "Expiration clean, no wheeze, uppers normal",
+      ],
+      exam: "Finger clubbing in many patients, SpO₂ falls on walking.",
+      act: "Unlike oedema, the crackles are long-standing and do not respond to nitrates or CPAP. Ask for previous records.",
+      alike: ["oedema", "pneumonia", "normal"],
+    },
+    pneumothorax: {
+      name: "Left pneumothorax",
+      tone: "critical",
+      stem: "A tall 24-year-old with sudden left chest pain while running, now increasingly breathless.",
+      rr: 30,
+      ie: 1.5,
+      map: Object.assign(
+        each("aLU aLM aLL pLU pLL", () => ({
+          breath: "vesicular",
+          level: 0.03,
+        })),
+        { pLM: { breath: "vesicular", level: 0.12 } },
+      ),
+      findings: [
+        "Breath sounds absent over the left lung",
+        "Right side normal",
+      ],
+      exam: "Left side hyper-resonant with reduced movement.",
+      act: "With shock, distended neck veins or rapid deterioration, treat as tension: decompress at once by protocol. Tracheal deviation is a late sign.",
+      alike: ["effusion", "mainstem", "foreignBody"],
+    },
+    effusion: {
+      name: "Right pleural effusion",
+      tone: "caution",
+      stem: "A 66-year-old with known cancer, breathless for two weeks and heavy on the right.",
+      rr: 24,
+      ie: 1.6,
+      map: {
+        pRL: { breath: "vesicular", level: 0.03 },
+        aRL: { breath: "vesicular", level: 0.05 },
+        aRM: { breath: "vesicular", level: 0.35 },
+        pRM: { breath: "bronchial", level: 0.7 },
+      },
+      findings: [
+        "Absent breath sounds at the right base",
+        "Bronchial breathing just above the fluid level",
+      ],
+      exam: "Stony-dull percussion and reduced vocal resonance over the fluid.",
+      act: "Sit the patient up and give oxygen if hypoxic. After trauma the same findings mean haemothorax: look for shock.",
+      alike: ["pneumothorax", "pneumonia", "mainstem"],
+    },
+    croup: {
+      name: "Child with croup",
+      tone: "critical",
+      stem: "A 2-year-old with a barking cough since last night, now noisy on every breath in.",
+      rr: 34,
+      ie: 1.2,
+      map: Object.assign(
+        {
+          trachea: { breath: "tracheal", level: 0.5, add: [stridor(0.45)] },
+          manubrium: {
+            breath: "bronchial",
+            level: 0.7,
+            add: [Object.assign(stridor(0.28), { muffle: 1200 })],
+          },
+        },
+        each(LUNGS, (id) =>
+          at(id, {
+            level: 0.85,
+            add: [Object.assign(stridor(0.1), { muffle: 700 })],
+          }),
+        ),
+      ),
+      findings: [
+        "Inspiratory stridor, loudest over the neck",
+        "The same note, fainter, over all of the chest: it is transmitted",
+      ],
+      exam: "Barking cough, suprasternal recession, low-grade fever.",
+      act: "Keep the child calm on a parent's lap and do not look in the throat. Steroid and nebulised adrenaline by protocol. A toxic, drooling child suggests epiglottitis.",
+      alike: ["asthma", "foreignBody", "bronchiolitis"],
+    },
+    foreignBody: {
+      name: "Inhaled foreign body, right bronchus",
+      tone: "critical",
+      stem: "A 3-year-old who choked while eating peanuts an hour ago and still coughs.",
+      rr: 32,
+      ie: 1.9,
+      map: Object.assign(
+        each(RIGHT, () => ({
+          breath: "vesicular",
+          level: 0.35,
+          aud: 0.9,
+          add: [Object.assign(mono(0.13), { muffle: 1500 })],
+        })),
+        {
+          aRM: { breath: "vesicular", level: 0.4, aud: 0.9, add: [mono(0.24)] },
+          pRM: { breath: "vesicular", level: 0.4, aud: 0.9, add: [mono(0.24)] },
+        },
+      ),
+      findings: [
+        "One fixed-pitch wheeze over the right lung only",
+        "Reduced air entry on the right, left normal",
+      ],
+      exam: "Unequal chest movement; may look well between coughing bouts.",
+      act: "If coughing well, encourage coughing and move to a centre with bronchoscopy. If the cough fails, start the choking sequence.",
+      alike: ["asthma", "croup", "pneumothorax"],
+    },
+    bronchiolitis: {
+      name: "Infant with bronchiolitis",
+      tone: "caution",
+      stem: "A 5-month-old with a cold for three days, now feeding poorly and breathing fast.",
+      rr: 54,
+      ie: 1.6,
+      map: each(LUNGS, () => ({
+        breath: "vesicular",
+        level: 1,
+        aud: 0.9,
+        add: [poly(0.12), fine(0.3, 9, 0.35)],
+      })),
+      findings: [
+        "Widespread fine crackles and wheeze on both sides",
+        "Very fast rate: count it over a full minute",
+      ],
+      exam: "Nasal flaring, recession, head bobbing. Apnoea is a risk in young infants.",
+      act: "Minimal handling, clear the nose, oxygen if hypoxic, and support feeding. Bronchodilators are not routinely helpful.",
+      alike: ["asthma", "croup", "oedema"],
+    },
+    pleurisy: {
+      name: "Pleurisy, left lower chest",
+      tone: "caution",
+      stem: "A 45-year-old with sharp left-sided pain on every deep breath, ten days after a long flight.",
+      rr: 24,
+      ie: 1.5,
+      map: {
+        aLL: { breath: "vesicular", level: 0.55, add: [rub(0.75)] },
+        pLL: { breath: "vesicular", level: 0.6, add: [rub(0.45)] },
+      },
+      findings: [
+        "Grating rub in both phases over a small area at the left base",
+        "Elsewhere normal",
+      ],
+      exam: "Shallow breathing from pain. Check calves and heart rate.",
+      act: "Recent long travel makes pulmonary embolism a priority. Give oxygen if hypoxic and transport for imaging.",
+      alike: ["pneumonia", "pneumothorax", "effusion"],
+    },
+    mainstem: {
+      name: "Tube in the right main bronchus",
+      tone: "critical",
+      stem: "An intubated adult being ventilated by bag. SpO₂ is drifting down after a stretcher transfer.",
+      rr: 12,
+      ie: 1.8,
+      map: Object.assign(
+        each(LEFT, () => ({ breath: "vesicular", level: 0.05 })),
+        each("aRU aRM aRL pRU pRL", (id) => at(id, { level: 1.2 })),
+        { pLM: { breath: "vesicular", level: 0.2 } },
+      ),
+      findings: [
+        "Absent breath sounds over the whole left lung",
+        "Loud, clear breath sounds on the right",
+      ],
+      exam: "Left chest barely rises. Waveform capnography is still present.",
+      act: "Check the depth marking at the teeth, withdraw the tube a little until both sides are equal, then secure it. If that fails, consider pneumothorax.",
+      alike: ["pneumothorax", "effusion", "foreignBody"],
+    },
+  };
+
+  const recipeAt = (patient, site) => PATIENTS[patient].map[site] || at(site);
+
+  // How much of the heartbeat reaches each site (used when switched on).
+  const HEART = {
+    aLM: 0.16,
+    aLL: 0.09,
+    aLU: 0.09,
+    manubrium: 0.09,
+    aRU: 0.06,
+    aRM: 0.05,
+  };
+
+  return {
+    SITES,
+    SOUNDS,
+    PATIENTS,
+    HEART,
+    recipeAt,
+    // Sounds that can be named without knowing where the stethoscope is.
+    QUIZ_SOUNDS: [
+      "vesicular",
+      "bronchial",
+      "wheeze",
+      "wheezeMono",
+      "rhonchi",
+      "stridor",
+      "squawk",
+      "fine",
+      "coarse",
+      "rub",
+    ],
+  };
+})();
+
+if (typeof module !== "undefined" && module.exports)
+  module.exports = LUNG_LIBRARY;
