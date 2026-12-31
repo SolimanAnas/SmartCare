@@ -1,7 +1,7 @@
 /**
  * SmartCare Lung Sounds: page controller.
  * Owns audio playback, drawing and UI state. Samples come from lung-engine.js,
- * clinical content from lung-library.js.
+ * clinical content from lung-library.js, the illustration from lung-anatomy.js.
  */
 (() => {
   "use strict";
@@ -36,7 +36,6 @@
       n.append(...kids.filter((k) => k != null));
       return n;
     };
-    const SVG = "http://www.w3.org/2000/svg";
     const calm = matchMedia("(prefers-reduced-motion: reduce)");
     const TONE = { normal: "Normal", caution: "Abnormal", critical: "Urgent" };
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -55,6 +54,8 @@
       sev: 1,
       rate: 15,
       heart: false,
+      where: false, // the listening sites, in place of the source
+      muted: false,
       marks: true,
       heard: new Set(),
       seed: 1,
@@ -82,6 +83,8 @@
     const blind = () => inQuiz() && quiz.chosen == null;
     const subject = () =>
       onPatient() ? L.PATIENTS[st.patient] : L.SOUNDS[st.sound];
+    // Patients are always examined on the chest; a sound shows its source.
+    const onChest = () => onPatient() || st.where;
     const recipe = () =>
       onPatient() ? L.recipeAt(st.patient, st.site) : subject().recipe;
 
@@ -109,11 +112,13 @@
       if (!r) {
         r = E.render(recipe(), opts);
         r.hz = E.dominantHz(r.data);
+        r.peak = r.data.reduce((m, v) => Math.max(m, Math.abs(v)), 0);
         if (cache.size > 15) cache.delete(cache.keys().next().value);
         cache.set(key, r);
       }
       return r;
     }
+    const body = LungAnatomy.create($("body"));
     let sig = null; // the signal on screen and in the ears
 
     // Clips arrive after first paint; the current signal is then rebuilt.
@@ -178,7 +183,8 @@
         audio.ctx.currentTime - (audio.ctx.outputLatency || 0) - audio.t0;
       return (audio.offset + Math.max(0, heardAt)) % sig.loop;
     }
-    const volume = () => Math.pow($("vol").value / 100, 2) * 1.6;
+    const volume = () =>
+      st.muted ? 0 : Math.pow($("vol").value / 100, 2) * 1.6;
 
     function ensureAudio() {
       if (audio.ctx) return;
@@ -266,6 +272,8 @@
       drawCursor();
     }
     function noteHeard() {
+      // A muted transport must not satisfy the quiz listening requirement.
+      if (volume() <= 0 || !playing() || audio.ctx.state !== "running") return;
       if (onPatient()) st.heard.add(st.site);
       if (blind()) {
         quiz.played = true;
@@ -310,6 +318,11 @@
       return [g, w, h];
     }
 
+    const ink = (name) =>
+      getComputedStyle(root)
+        .getPropertyValue("--" + name)
+        .trim();
+
     // Dark navy through teal to pale yellow, brighter = louder.
     const STOPS = [
       [3, 10, 17],
@@ -341,47 +354,70 @@
       $("breathNo").textContent = "Breath " + (b + 1) + " of " + sig.breaths;
     }
 
+    // One breath of the samples being played: their lowest and highest value
+    // in each column. Quiet sounds stay small; only loud ones fill the height.
     function drawWave(b, t0) {
       const [g, w, h] = surface($("wave"));
       if (!w) return;
       const xi = (sig.ti / sig.T) * w;
       const xe = ((sig.ti + sig.te) / sig.T) * w;
-      g.fillStyle = "rgba(79,209,197,.09)";
-      g.fillRect(0, 0, xi, h);
-      g.fillStyle = "rgba(143,180,255,.07)";
-      g.fillRect(xi, 0, xe - xi, h);
-      const mid = h * 0.54;
+      g.fillStyle = ink("grid");
+      for (let t = 0.5; t < sig.T; t += 0.5)
+        g.fillRect((t / sig.T) * w, 26, 1, h - 60);
+      const insp = ink("insp"),
+        exp = ink("exp");
+      const mid = 26 + (h - 60) / 2;
+      const reach = (h - 60) / 2 / Math.max(0.5, sig.peak);
       const step = (sig.T * sig.rate) / w;
       const start = t0 * sig.rate;
-      for (let x = 0; x < w; x++) {
+      for (let x = 0; x < w; x += 0.5) {
         let lo = 0,
           hi = 0;
         const from = Math.floor(start + x * step),
-          to = Math.min(sig.data.length, Math.ceil(start + (x + 1) * step));
+          to = Math.min(sig.data.length, Math.ceil(start + (x + 0.5) * step));
         for (let j = from; j < to; j++) {
           if (sig.data[j] < lo) lo = sig.data[j];
           if (sig.data[j] > hi) hi = sig.data[j];
         }
-        g.fillStyle = x < xi ? "#4fd1c5" : "#8fb4ff";
-        const y = mid - hi * mid * 0.95;
-        g.fillRect(x, y, 1, Math.max(1, (hi - lo) * mid * 0.95));
+        g.fillStyle = x < xi ? insp : exp;
+        g.fillRect(
+          x,
+          mid - hi * reach - 0.6,
+          0.5,
+          Math.max(1.2, (hi - lo) * reach + 1.2),
+        );
       }
-      g.font = "600 11px Inter, system-ui, sans-serif";
-      g.fillStyle = "#4fd1c5";
-      g.fillText("In", 8, h - 7);
-      g.fillStyle = "#8fb4ff";
-      g.fillText("Out", xi + 8, h - 7);
+      // Phase brackets, from the same timings the audio was built with.
+      g.font = "700 11.5px Inter, system-ui, sans-serif";
+      g.textAlign = "center";
+      [
+        [0, xi, insp, "INSPIRATION", "IN"],
+        [xi, xe, exp, "EXPIRATION", "OUT"],
+      ].forEach(([a, z, colour, long, short]) => {
+        const y = h - 15;
+        const room = z - a - 16;
+        const name = g.measureText(long).width + 22 < room ? long : short;
+        const half = g.measureText(name).width / 2 + 7;
+        const c = (a + z) / 2;
+        g.fillStyle = colour;
+        g.fillText(name, c, y + 4);
+        g.fillRect(a + 8, y, c - half - a - 8, 1.5);
+        g.fillRect(c + half, y, z - 8 - c - half, 1.5);
+        g.fillRect(a + 8, y - 4, 1.5, 9);
+        g.fillRect(z - 9.5, y - 4, 1.5, 9);
+      });
+      g.textAlign = "left";
       if (st.marks && !blind()) drawMarks(g, b, t0, w, h);
     }
 
     function drawMarks(g, b, t0, w, h) {
       const X = (t) => ((t - t0) / sig.T) * w;
-      g.fillStyle = g.strokeStyle = "#ffc46b";
+      g.fillStyle = ink("added");
       const spans = {};
       sig.events.forEach((e) => {
         if (e.b !== b) return;
         if (e.d < 0.06) {
-          g.fillRect(X(e.t), h - 24, 1.5, 7);
+          g.fillRect(X(e.t), h - 35, 1.5, 6);
           return;
         }
         const phase = e.t - t0 < sig.ti ? "I" : "E";
@@ -394,14 +430,15 @@
         s.z = Math.max(s.z, e.t + e.d);
       });
       Object.values(spans).forEach((s) =>
-        g.fillRect(X(s.a), h - 21, X(s.z) - X(s.a), 3),
+        g.fillRect(X(s.a), h - 32, X(s.z) - X(s.a), 2.5),
       );
       const names = [...new Set(sig.events.map((e) => TYPE_NAME[e.type]))].join(
         " + ",
       );
       if (names) {
-        g.textAlign = "right";
-        g.fillText(names[0].toUpperCase() + names.slice(1), w - 8, 16);
+        g.font = "600 11.5px Inter, system-ui, sans-serif";
+        g.textAlign = "center";
+        g.fillText(names[0].toUpperCase() + names.slice(1), w / 2, 17);
         g.textAlign = "left";
       }
     }
@@ -449,7 +486,11 @@
         page = b;
         drawPage(b);
       }
-      $("cursor").style.left = (100 * u) / sig.T + "%";
+      const frac = u / sig.T;
+      $("cursor").style.left = $("cursor2").style.left = 100 * frac + "%";
+      $("time").textContent = `${u.toFixed(1)} / ${sig.T.toFixed(1)} s`;
+      if (!seeking) $("seek").value = Math.round(1000 * frac);
+      $("seek").style.setProperty("--done", 100 * frac + "%");
       const active = playing() || t > 0;
       const phase = !active
         ? ""
@@ -467,14 +508,27 @@
       if ($("phase").textContent !== label) {
         $("phase").textContent = label;
         $("phase").className = "phase " + phase;
+        // Spoken only when the slider is asked about, not on every frame.
+        $("seek").setAttribute(
+          "aria-valuetext",
+          `${u.toFixed(1)} of ${sig.T.toFixed(1)} seconds, ${label.toLowerCase()}`,
+        );
       }
       let vol = 0;
       if (u < sig.ti) vol = 0.5 - 0.5 * Math.cos((Math.PI * u) / sig.ti);
       else if (u < sig.ti + sig.te)
         vol = 0.5 + 0.5 * Math.cos((Math.PI * (u - sig.ti)) / sig.te);
-      if (!calm.matches)
-        $("lungs").style.transform =
-          `scale(${1 + 0.035 * vol}, ${1 + 0.06 * vol})`;
+      body.update(sig, b, u, vol, calm.matches, playing());
+    }
+    // Drag the playhead within the breath on screen.
+    let seeking = false;
+    function seek(frac) {
+      const b = Math.max(0, page);
+      const was = playing();
+      release();
+      audio.offset = Math.min((b + frac) * sig.T, (b + 1) * sig.T - 0.01);
+      if (was) begin(audio.offset);
+      drawCursor();
     }
     let looping = false;
     function frame() {
@@ -515,7 +569,7 @@
       const span = best.type === "rub" ? 0.12 : 0.04;
       const mid = best.t + Math.min(best.d / 2, 0.4);
       const [g, w, h] = surface(canvas);
-      g.strokeStyle = "#ffc46b";
+      g.strokeStyle = ink("added");
       g.lineWidth = 1.6;
       g.beginPath();
       for (let x = 0; x <= w; x += 0.5) {
@@ -523,7 +577,7 @@
         g.lineTo(x, h / 2 - ((r.data[j] || 0) / top) * h * 0.4);
       }
       g.stroke();
-      g.fillStyle = "#8ba0b3";
+      g.fillStyle = ink("mu");
       g.font = "500 11px Inter, system-ui, sans-serif";
       const bar = (0.01 / span) * w;
       g.fillRect(10, h - 10, bar, 2);
@@ -532,35 +586,6 @@
 
     // ── CHEST ─────────────────────────────────────────────────
     function buildChest() {
-      for (const p of $("tissues").children) $("outline").append(p.cloneNode());
-      for (const side of [-1, 1]) {
-        const twig = (x, y, angle, len, width, depth) => {
-          const X = x + side * len * Math.sin(angle),
-            Y = y + len * Math.cos(angle);
-          if (
-            X < 48 ||
-            X > 252 ||
-            Y < 44 ||
-            Y > 178 ||
-            (side * (X - 150) < 34 && depth < 4)
-          )
-            return;
-          const p = document.createElementNS(SVG, "path");
-          p.setAttribute(
-            "d",
-            `M${x} ${y}Q${x + (X - x) * 0.34} ${y + (Y - y) * 0.65} ${X} ${Y}`,
-          );
-          p.setAttribute("stroke-width", width);
-          $("branches").append(p);
-          if (depth)
-            [-0.56, 0.61].forEach((a) =>
-              twig(X, Y, angle + a, len * 0.69, width * 0.64, depth - 1),
-            );
-        };
-        [0.28, 1.12, 2.35].forEach((a) =>
-          twig(150 + side * 29, 93, a, 30, 5, 5),
-        );
-      }
       Object.keys(L.SITES).forEach((id) => {
         const s = L.SITES[id];
         const b = el(
@@ -570,7 +595,7 @@
         );
         b.dataset.site = id;
         b.style.left = (s.x / 360) * 100 + "%";
-        b.style.top = (s.y / 330) * 100 + "%";
+        b.style.top = ((s.y + 24) / 354) * 100 + "%";
         b.setAttribute("aria-label", s.name);
         b.title = s.name;
         b.onclick = () => {
@@ -578,75 +603,55 @@
           renderSites();
           refresh();
           if (!playing() && !playbackBlock()) play();
+          renderHearing();
           syncUrl();
         };
         $("sites").append(b);
       });
     }
 
-    // Ribs as mirrored arcs, plus the landmarks of each view.
-    function drawBones() {
-      const back = st.view === "back";
-      let d = "";
-      for (let i = 0; i < 8; i++) {
-        const y = 92 + i * 23,
-          reach = 92 + i * 7,
-          drop = back ? 26 : 20;
-        [-1, 1].forEach((s) => {
-          d += back
-            ? `M${180 + s * 12} ${y - 8}Q${180 + s * reach * 0.8} ${y - 6} ${180 + s * reach} ${y + drop}`
-            : `M${180 + s * 14} ${y + 14}Q${180 + s * reach * 0.7} ${y + 24} ${180 + s * reach} ${y - 8}`;
-        });
-      }
-      const marks = back
-        ? "M180 40V300 M86 92L158 98L132 188Q98 150 86 92Z M274 92L202 98L228 188Q262 150 274 92Z"
-        : "M172 74H188V206L180 220L172 206Z M168 72Q120 58 62 72 M192 72Q240 58 298 72";
-      $("bones").replaceChildren();
-      [
-        [d, 6],
-        [marks, back ? 5 : 7],
-      ].forEach(([path, width]) => {
-        const p = document.createElementNS(SVG, "path");
-        p.setAttribute("d", path);
-        p.setAttribute("stroke-width", width);
-        $("bones").append(p);
-      });
-      const art = "translate(7.5 30.6) scale(1.15 1.12)";
-      $("lungArt").setAttribute(
-        "transform",
-        back ? "translate(360 0) scale(-1 1) " + art : art,
-      );
-      $("airway").style.opacity = back ? 0.35 : 1;
-      $("sideL").textContent = back ? "L" : "R";
-      $("sideR").textContent = back ? "R" : "L";
-    }
-
     function renderSites() {
       const probe = onPatient();
-      const best = probe ? [] : subject().sites;
+      const best = probe || blind() ? [] : subject().sites;
+      const chest = onChest();
+      $("sites").hidden = !chest;
+      $("views").hidden = !chest;
+      $("whereBtn").hidden = probe;
+      $("whereBtn").setAttribute("aria-pressed", st.where);
+      $("whereLbl").textContent = st.where
+        ? "Show the source"
+        : "Where to listen";
       for (const b of $("sites").children) {
         const id = b.dataset.site;
         b.hidden =
           L.SITES[id].view !== st.view || (!probe && !best.includes(id));
         b.disabled = !probe;
-        b.classList.toggle("best", !probe);
+        b.classList.toggle("best", best.includes(id));
         b.classList.toggle("heard", probe && st.heard.has(id));
         if (probe) b.setAttribute("aria-pressed", id === st.site);
         else b.removeAttribute("aria-pressed");
       }
       $("chestHint").textContent = probe
         ? `${st.heard.size} of ${Object.keys(L.SITES).length} sites heard`
-        : "Best heard here";
+        : chest
+          ? "Best heard here"
+          : "";
       $("siteName").textContent = probe
         ? L.SITES[st.site].name
-        : best.every((id) => L.SITES[id].view !== st.view)
+        : chest && best.every((id) => L.SITES[id].view !== st.view)
           ? `Turn to the ${st.view === "front" ? "back" : "front"} to see the sites`
           : "";
       press("views", st.view);
     }
     function setView(v) {
       st.view = v;
-      drawBones();
+      drawBody();
+    }
+    // Before a quiz answer the drawing gives nothing away.
+    function drawBody() {
+      body.setView(onChest(), onChest() && st.view === "back");
+      body.setScene(onChest() || blind() ? null : st.sound, L.SOUNDS[st.sound]);
+      if (sig) drawCursor();
     }
 
     // ── MONITOR AND CONTROLS ──────────────────────────────────
@@ -669,11 +674,18 @@
       $("monPill").hidden = hide;
       $("monPill").textContent = s.pill || TONE[s.tone];
       $("monPill").className = "pill p-" + s.tone;
+      $("monName").classList.toggle("sr-only", !onPatient() && !inQuiz());
+      $("brief").textContent = hide ? "" : onPatient() ? s.stem : s.brief;
+      $("wave").setAttribute(
+        "aria-label",
+        `Waveform of one breath: ${sig.ti.toFixed(1)} seconds in, ${sig.te.toFixed(1)} seconds out`,
+      );
       const cover = hide && !quiz.hint;
       $("screen").hidden = cover;
       $("cover").hidden = !cover;
-      $("nums").hidden = cover;
-      $("markBtn").hidden = hide;
+      $("techBtn").hidden = cover;
+      $("tech").hidden =
+        cover || $("techBtn").getAttribute("aria-expanded") !== "true";
       $("nRate").textContent = Math.round(sig.rr) + "/min";
       $("nIE").textContent = "1:" + (sig.te / sig.ti).toFixed(1);
       $("nHz").textContent = sig.hz
@@ -681,6 +693,11 @@
         : "None";
       $("rate").value = st.rate;
       $("rateVal").textContent = Math.round(st.rate) + "/min";
+      $("rateBtn").textContent = Math.round(st.rate) + "/min";
+      $("rateBtn").setAttribute(
+        "aria-label",
+        `Breathing rate ${Math.round(st.rate)} per minute, change`,
+      );
       press("pieces", st.piece);
       press("sevs", st.sev);
       press("hearts", st.heart ? "on" : "off");
@@ -701,50 +718,68 @@
     }
 
     // ── LIBRARY AND NOTES ─────────────────────────────────────
-    function renderLibrary() {
-      const lib = $("lib");
-      lib.hidden = inQuiz();
-      $("lab").classList.toggle("no-lib", inQuiz());
+    const library = () => (onPatient() ? L.PATIENTS : L.SOUNDS);
+    const open = (k) => (onPatient() ? openPatient(k) : openSound(k));
+    function renderPicker() {
+      $("picker").hidden = inQuiz();
+      $("lab").classList.toggle("quizzing", inQuiz());
       if (inQuiz()) return;
-      const patients = onPatient();
-      const items = patients ? L.PATIENTS : L.SOUNDS;
-      const cur = patients ? st.patient : st.sound;
-      lib.replaceChildren();
+      const items = library();
+      const pickList = $("pick");
+      pickList.setAttribute("aria-label", onPatient() ? "Patient" : "Sound");
+      pickList.classList.toggle("long", onPatient());
+      pickList.replaceChildren();
       let group = null;
       Object.keys(items).forEach((k) => {
         const it = items[k];
-        const g = patients ? "Patients" : it.group;
-        if (g !== group) {
-          group = g;
-          lib.append(el("p", { className: "lib-group", textContent: g }));
+        if (it.group && (!group || group.label !== it.group)) {
+          group = el("optgroup", { label: it.group });
+          pickList.append(group);
         }
-        const b = el(
-          "button",
-          { type: "button", className: "lib-item" },
-          el("i", { className: "t-" + it.tone }),
-          it.name,
+        (group || pickList).append(
+          el("option", { value: k, textContent: it.name }),
         );
-        b.dataset.k = k;
-        b.setAttribute("aria-pressed", k === cur);
-        b.onclick = () => (patients ? openPatient(k) : openSound(k));
-        lib.append(b);
       });
-      revealCurrent();
     }
-    function markLibrary() {
-      const cur = onPatient() ? st.patient : st.sound;
-      for (const b of $("lib").querySelectorAll(".lib-item"))
-        b.setAttribute("aria-pressed", b.dataset.k === cur);
-      revealCurrent();
+    function step(by) {
+      const keys = Object.keys(library());
+      const i = keys.indexOf(onPatient() ? st.patient : st.sound);
+      open(keys[(i + by + keys.length) % keys.length]);
     }
-    // Scrolls the strip itself, never the page.
-    function revealCurrent() {
-      const lib = $("lib");
-      const b = lib.querySelector('[aria-pressed="true"]');
-      if (!b) return;
-      const x = b.offsetLeft - lib.offsetLeft;
-      if (lib.scrollWidth > lib.clientWidth)
-        lib.scrollLeft = x - (lib.clientWidth - b.offsetWidth) / 2;
+
+    // What the stethoscope picks up right now, in one glance.
+    function renderHearing() {
+      $("hearing").hidden = blind();
+      if (blind()) return;
+      let s = subject().source;
+      if (onPatient()) {
+        const r = recipe();
+        const added = (r.add || []).map((a) => {
+          const name = a.type === "clip" ? L.SOUNDS[a.name].name : "Crackles";
+          return a.amp < 0.2 ? "Faint " + name.toLowerCase() : name;
+        });
+        const level = r.level == null ? 1 : r.level;
+        const breath = !r.breath
+          ? ""
+          : level < 0.06
+            ? "Almost no breath sound"
+            : level <= 0.4
+              ? "Diminished breath sound"
+              : L.SOUNDS[r.breath].name + " breathing";
+        s = {
+          title: added.length
+            ? added
+                .join(" and ")
+                .replace(/ and (.)/, (m, c) => " and " + c.toLowerCase())
+            : breath,
+          text:
+            added.length && breath ? "Over: " + breath.toLowerCase() + "." : "",
+          when: "At: " + L.SITES[st.site].name,
+        };
+      }
+      $("hearTitle").textContent = s.title;
+      $("hearText").textContent = s.text;
+      $("hearWhen").textContent = s.when;
     }
 
     const list = (items) =>
@@ -754,6 +789,7 @@
     const text = (t) => el("p", { textContent: t });
 
     function renderDetails() {
+      renderHearing();
       const box = $("details");
       box.hidden = blind();
       if (blind()) return;
@@ -787,13 +823,7 @@
         };
         alike.append(b);
       });
-      box.replaceChildren(
-        el("h2", { textContent: s.name }),
-        el("p", {
-          className: "lead",
-          textContent: patient ? s.stem : s.listen,
-        }),
-      );
+      box.replaceChildren();
       if (patient) {
         box.append(
           el(
@@ -816,9 +846,9 @@
           el(
             "div",
             { className: "cols" },
-            section("Recognise it", facts),
-            section("Where it comes from", list(s.causes)),
-            section("Why it sounds like this", text(s.why)),
+            section("How the sound is made", text(s.why)),
+            section("Tell it apart", text(s.listen), facts),
+            section("Seen with", list(s.causes)),
           ),
           act,
         );
@@ -862,7 +892,9 @@
         inQuiz() && !onPatient()
           ? 14 + Math.floor(Math.random() * 9)
           : subject().rr;
-      $("stage").classList.toggle("sound-first", !onPatient());
+      $("stage").classList.toggle("probe", onPatient());
+      if (!inQuiz()) $("pick").value = onPatient() ? st.patient : st.sound;
+      drawBody();
       renderSites();
       refresh(true);
       renderDetails();
@@ -872,7 +904,6 @@
       st.sound = k;
       if (!L.SOUNDS[k].sites.some((id) => L.SITES[id].view === st.view))
         setView(st.view === "front" ? "back" : "front");
-      markLibrary();
       showSubject();
       announce(L.SOUNDS[k].name);
     }
@@ -881,7 +912,6 @@
       st.heard.clear();
       st.site = site || "trachea";
       setView(L.SITES[st.site].view);
-      markLibrary();
       showSubject();
       announce(L.PATIENTS[k].name);
     }
@@ -898,8 +928,8 @@
         .querySelectorAll(".learn-only")
         .forEach((n) => (n.hidden = mode === "quiz"));
       $("chest").hidden = false;
-      $("stage").style.gridTemplateColumns = "";
-      renderLibrary();
+      $("stage").classList.remove("solo");
+      renderPicker();
       if (mode === "sounds") openSound(key || st.sound);
       else if (mode === "patients") openPatient(key || st.patient, site);
       else ask();
@@ -942,10 +972,11 @@
       st.seed = 1 + Math.floor(Math.random() * 1e6);
       st.sev = 1;
       st.site = "trachea";
+      st.where = false;
       st.heard.clear();
       setView("front");
       $("chest").hidden = !patient;
-      $("stage").style.gridTemplateColumns = patient ? "" : "minmax(0, 1fr)";
+      $("stage").classList.toggle("solo", !patient);
       press("qKinds", quiz.kind);
       showSubject();
       renderQuiz();
@@ -1033,10 +1064,14 @@
       );
       $("qActions").hidden = false;
       page = -1;
+      // Now the picture may explain the answer.
+      $("chest").hidden = false;
+      $("stage").classList.remove("solo");
+      st.where = false;
       renderMonitor();
       renderSites();
       renderDetails();
-      drawCursor();
+      drawBody();
       $("qNext").focus({ preventScroll: true });
     }
 
@@ -1068,19 +1103,58 @@
     let rateTimer;
     $("rate").oninput = () => {
       st.rate = Number($("rate").value);
-      $("rateVal").textContent = st.rate + "/min";
+      $("rateVal").textContent = $("rateBtn").textContent = st.rate + "/min";
       clearTimeout(rateTimer);
       rateTimer = setTimeout(refresh, 120);
     };
-    $("vol").value = store.get("lung-volume", 60);
-    $("vol").oninput = () => {
-      store.set("lung-volume", Number($("vol").value));
+    function setGain() {
+      setIcon($("muteBtn"), st.muted ? "volume-x" : "volume-2");
+      $("muteBtn").setAttribute("aria-pressed", st.muted);
       if (audio.ctx)
         audio.master.gain.setTargetAtTime(
           volume(),
           audio.ctx.currentTime,
           0.02,
         );
+      if (playing() && !playbackBlock() && volume() > 0) noteHeard();
+    }
+    $("vol").value = store.get("lung-volume", 60);
+    $("vol").oninput = () => {
+      store.set("lung-volume", Number($("vol").value));
+      st.muted = false;
+      setGain();
+    };
+    $("muteBtn").onclick = () => {
+      st.muted = !st.muted;
+      setGain();
+    };
+    $("seek").oninput = () => {
+      seeking = true;
+      seek($("seek").value / 1000);
+    };
+    $("seek").onchange = () => (seeking = false);
+    $("pick").onchange = () => open($("pick").value);
+    $("prevBtn").onclick = () => step(-1);
+    $("nextBtn").onclick = () => step(1);
+    const fold = (id, show) => {
+      $(id === "tech" ? "techBtn" : "ctlBtn").setAttribute(
+        "aria-expanded",
+        show,
+      );
+      $(id).hidden = !show;
+      page = -1;
+      drawCursor();
+    };
+    $("techBtn").onclick = () => fold("tech", $("tech").hidden);
+    $("ctlBtn").onclick = () => fold("controls", $("controls").hidden);
+    $("rateBtn").onclick = () => {
+      fold("controls", true);
+      $("rate").focus();
+    };
+    $("whereBtn").onclick = () => {
+      st.where = !st.where;
+      drawBody();
+      renderSites();
     };
     $("playBtn").onclick = () => (playing() ? pause() : play());
     $("markBtn").onclick = () => {
@@ -1117,9 +1191,12 @@
       root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
       store.set("lung-theme", root.dataset.theme);
       syncTheme();
+      page = -1;
+      drawCursor();
+      if ($("expand") && !onPatient()) drawExpanded($("expand"), subject());
     };
     document.addEventListener("keydown", (e) => {
-      if (e.key !== " " || e.target.closest("button, input, a")) return;
+      if (e.key !== " " || e.target.closest("button, input, select, a")) return;
       e.preventDefault();
       $("playBtn").click();
     });
@@ -1139,8 +1216,12 @@
 
     // ── START ─────────────────────────────────────────────────
     buildChest();
-    drawBones();
     syncTheme();
+    // Room for the controls beside the picture; on a phone they start folded.
+    if (matchMedia("(min-width: 900px)").matches) {
+      $("controls").hidden = false;
+      $("ctlBtn").setAttribute("aria-expanded", "true");
+    }
     const q = new URLSearchParams(location.search);
     const has = (o, k) => k && Object.prototype.hasOwnProperty.call(o, k);
     if (has(L.PATIENTS, q.get("patient")))

@@ -193,7 +193,7 @@ test("page: every sound opens, and play / pause works", async ({ page }) => {
   await expect(page.locator("html")).toHaveAttribute("data-clips", "ready");
   await expect(page.locator("#audioError")).toBeHidden();
   for (const k of Object.keys(L.SOUNDS)) {
-    await page.click(`.lib-item[data-k="${k}"]`);
+    await page.selectOption("#pick", k);
     await expect(page.locator("#monName")).toHaveText(L.SOUNDS[k].name);
   }
   await page.click("#playBtn");
@@ -274,11 +274,11 @@ test("quiz: missing clips block playback and scoring, but unaffected sounds rema
   await expect(page.locator("#qOpts button").first()).toBeDisabled();
   await expect(page.locator("#chestHint")).toContainText("0 of 14");
   await page.click('#modes [data-v="sounds"]');
-  await page.click('.lib-item[data-k="wheeze"]');
+  await page.selectOption("#pick", "wheeze");
   await expect(page.locator("#playBtn")).toBeDisabled();
-  await page.click('.lib-item[data-k="vesicular"]');
+  await page.selectOption("#pick", "vesicular");
   await expect(page.locator("#playBtn")).toBeDisabled();
-  await page.click('.lib-item[data-k="absent"]');
+  await page.selectOption("#pick", "absent");
   await expect(page.locator("#playBtn")).toBeEnabled();
   await page.click("#playBtn");
   await expect(page.locator("#playLbl")).toHaveText("Pause");
@@ -333,6 +333,251 @@ test("a truncated WAV cannot masquerade as a valid teaching sound", async ({
   await expect(page.locator("html")).toHaveAttribute("data-clips", "failed");
   await expect(page.locator("#playBtn")).toBeDisabled();
   await expect(page.locator("#audioError")).toContainText("could not load");
-  await page.click('.lib-item[data-k="fine"]');
+  await page.selectOption("#pick", "fine");
   await expect(page.locator("#playBtn")).toBeEnabled();
+});
+
+// ── ANATOMY-LED VIEW ────────────────────────────────────────────
+const open = async (page, query = "") => {
+  await page.goto("/pages/lung-sounds.html" + query);
+  await expect(page.locator("html")).toHaveAttribute("data-clips", "ready");
+};
+const seek = (page, frac) =>
+  page.locator("#seek").evaluate(
+    (n, v) => {
+      n.value = v;
+      n.dispatchEvent(new Event("input"));
+      n.dispatchEvent(new Event("change"));
+    },
+    Math.round(1000 * frac),
+  );
+const lungScale = (page) =>
+  page
+    .locator("#body .lungs")
+    .evaluate((n) => new DOMMatrix(getComputedStyle(n).transform).d);
+
+test("picker: arrows step through every sound and wrap round", async ({
+  page,
+}) => {
+  await open(page);
+  const keys = Object.keys(L.SOUNDS);
+  await expect(page.locator("#pick option")).toHaveCount(keys.length);
+  await page.click("#prevBtn");
+  await expect(page.locator("#pick")).toHaveValue(keys[keys.length - 1]);
+  for (const k of keys) {
+    await page.click("#nextBtn");
+    await expect(page.locator("#pick")).toHaveValue(k);
+  }
+  await page.click('#modes [data-v="patients"]');
+  await expect(page.locator("#pick option")).toHaveCount(
+    Object.keys(L.PATIENTS).length,
+  );
+  await page.click("#nextBtn");
+  await expect(page.locator("#monName")).toHaveText(
+    Object.values(L.PATIENTS)[1].name,
+  );
+});
+
+test("anatomy: each sound marks its own source and explains it", async ({
+  page,
+}) => {
+  await open(page);
+  const body = page.locator("#body");
+  for (const [k, s] of Object.entries(L.SOUNDS)) {
+    await page.selectOption("#pick", k);
+    await expect(body).toHaveAttribute("data-scene", k);
+    await expect(body.locator(".callout text")).toHaveText(
+      s.source.label.join(""),
+    );
+    await expect(page.locator("#hearTitle")).toHaveText(s.source.title);
+    await expect(page.locator("#brief")).toHaveText(s.brief);
+  }
+  await page.selectOption("#pick", "stridor");
+  const ring = await body.locator(".ring").boundingBox();
+  const lungs = await body.locator(".lungs image").boundingBox();
+  expect(ring.y + ring.height).toBeLessThan(lungs.y + 0.3 * lungs.height);
+  await page.selectOption("#pick", "rub");
+  await expect(body.locator(".pleura")).toHaveCount(2);
+  // The patient's right is on the left of the picture, and swaps from behind.
+  const side = (t) => body.locator(".side", { hasText: t }).boundingBox();
+  expect((await side("R")).x).toBeLessThan((await side("L")).x);
+  await page.click("#whereBtn");
+  await expect(page.locator('[data-site="aLL"]')).toBeVisible();
+  await page.click('#views [data-v="back"]');
+  expect((await side("R")).x).toBeGreaterThan((await side("L")).x);
+});
+
+test("anatomy: lungs fill to the end of inspiration, at any rate", async ({
+  page,
+}) => {
+  await open(page, "?sound=vesicular");
+  await page.locator("#ctlBtn").evaluate((b) => {
+    if (b.getAttribute("aria-expanded") === "false") b.click();
+  });
+  const s = L.SOUNDS.vesicular;
+  for (const rr of [10, 16, 30]) {
+    await page.locator("#rate").fill(String(rr));
+    await page.locator("#rate").dispatchEvent("change");
+    const r = E.render(s.recipe, { rr, ie: s.ie });
+    const total = r.T.toFixed(1);
+    await expect(page.locator("#time")).toContainText(`/ ${total} s`);
+    const at = async (t) => {
+      await seek(page, t / r.T);
+      return lungScale(page);
+    };
+    expect(await at(0)).toBeCloseTo(1, 2);
+    const half = await at(r.ti / 2);
+    const full = await at(r.ti);
+    const out = await at(r.ti + r.te / 2);
+    expect(full).toBeGreaterThan(1.035);
+    expect(half).toBeLessThan(full);
+    expect(out).toBeLessThan(full);
+    expect(await at(r.ti + r.te)).toBeCloseTo(1, 2);
+  }
+});
+
+test("transport: playhead, slider and clock follow the audio together", async ({
+  page,
+}) => {
+  await open(page, "?sound=stridor");
+  await page.click("#playBtn");
+  await expect.poll(() => page.locator("#seek").inputValue()).not.toBe("0");
+  await page.click("#playBtn");
+  await seek(page, 0.5);
+  await expect(page.locator("#time")).toHaveText("1.9 / 3.8 s");
+  const left = await page.locator("#cursor").evaluate((n) => n.style.left);
+  expect(parseFloat(left)).toBeCloseTo(50, 0);
+  await page.click("#muteBtn");
+  await expect(page.locator("#muteBtn")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+});
+
+test("spectrogram and measurements stay folded until asked for", async ({
+  page,
+}) => {
+  await open(page, "?sound=wheeze");
+  await expect(page.locator("#tech")).toBeHidden();
+  await page.click("#techBtn");
+  await expect(page.locator("#spec")).toBeVisible();
+  await expect(page.locator("#nHz")).toContainText("Hz");
+  const painted = await page.locator("#spec").evaluate((c) => {
+    const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    return new Set(d).size;
+  });
+  expect(painted).toBeGreaterThan(20);
+});
+
+test("quiz: nothing on the page points to the answer beforehand", async ({
+  page,
+}) => {
+  for (const kind of ["sound", "patient"]) {
+    await open(page, "?quiz=" + kind);
+    const clean = async () => {
+      await expect(page.locator("#body")).not.toHaveAttribute("data-scene");
+      await expect(page.locator("#body .callout > *")).toHaveCount(0);
+      for (const id of ["hearing", "details", "picker", "techBtn"])
+        await expect(page.locator("#" + id)).toBeHidden();
+      await expect(page.locator("#brief")).toHaveText("");
+      await expect(page.locator(".site.best")).toHaveCount(0);
+    };
+    await clean();
+    if (kind === "sound") {
+      await page.click("#playBtn");
+      await page.click("#hintBtn");
+      await expect(page.locator("#chest")).toBeHidden();
+    } else {
+      await page.click('[data-site="aRU"]');
+      await page.click('[data-site="aLU"]');
+    }
+    await expect(page.locator("#body")).not.toHaveAttribute("data-scene");
+    await expect(page.locator("#hearing")).toBeHidden();
+    await expect(page.locator("#brief")).toHaveText("");
+    await page.locator("#qOpts button").first().click();
+    await expect(page.locator("#hearing")).toBeVisible();
+    if (kind === "sound") {
+      await expect(page.locator("#body")).toHaveAttribute("data-scene", /.+/);
+      await page.click("#qNext");
+      await clean();
+    }
+  }
+});
+
+test("reduced motion: the source is marked but nothing moves", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, "?sound=fine");
+  const still = () =>
+    page
+      .locator("#body")
+      .evaluate((b) =>
+        [...b.querySelectorAll("*")].map((n) => n.style.cssText).join(),
+      );
+  const before = await still();
+  await page.click("#playBtn");
+  await expect(page.locator("#phase")).toHaveText("Breathing out", {
+    timeout: 5000,
+  });
+  expect(await still()).toBe(before);
+  await expect(page.locator("#body .pop").first()).toHaveCSS("opacity", /0.7/);
+});
+
+test("layout: no sideways scroll on phones, foldables, tablets or landscape", async ({
+  page,
+}) => {
+  await open(page, "?sound=wheezePoly");
+  for (const theme of ["light", "dark"]) {
+    if ((await page.locator("html").getAttribute("data-theme")) !== theme)
+      await page.click("#themeBtn");
+    for (const [width, height] of [
+      [280, 653], [320, 640], [390, 844], [673, 841], [717, 512],
+      [820, 1180], [844, 390], [1366, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (const mode of ["sounds", "patients", "quiz"]) {
+        await page.click(`#modes [data-v="${mode}"]`);
+        const over = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(over, `${mode} at ${width}, ${theme}`).toBeLessThanOrEqual(0);
+      }
+    }
+  }
+}); // prettier-ignore
+
+test("offline: the illustration is in the precache list", () => {
+  const list = fs.readFileSync(
+    path.join(__dirname, "../precache-manifest.js"),
+    "utf8",
+  );
+  for (const f of [
+    "images/lung-sounds-lungs.webp",
+    "images/lung-sounds-airway.webp",
+    "pages/lung-anatomy.js",
+  ])
+    expect(list).toContain(f);
+});
+
+test("muted playback does not unlock a listening quiz", async ({ page }) => {
+  await open(page, "?quiz=sound");
+  await page.click("#muteBtn");
+  await page.click("#playBtn");
+  await expect(page.locator("#playLbl")).toHaveText("Pause");
+  await expect.poll(() => page.locator("#seek").inputValue()).not.toBe("0");
+  await expect(page.locator("#qOpts button").first()).toBeDisabled();
+  await page.click("#muteBtn");
+  await expect(page.locator("#qOpts button").first()).toBeEnabled();
+});
+
+test("phone: stridor waveform, anatomy and teaching heading fit together", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "?sound=stridor");
+  const lungs = await page.locator("#body").boundingBox();
+  const heading = await page.locator("#hearTitle").boundingBox();
+  expect(lungs.y + lungs.height).toBeLessThan(844);
+  expect(heading.y + heading.height).toBeLessThanOrEqual(844);
 });

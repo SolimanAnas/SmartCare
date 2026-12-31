@@ -14,6 +14,8 @@ self.__PRECACHE = [
   "icons/sprite.svg",
   "icons/pdf-icon.png",
   "images/image-01.png",
+  "images/lung-sounds-airway.webp",
+  "images/lung-sounds-lungs.webp",
   "courses/itls/index.html",
   "courses/itls/data/bundle.js",
   "courses/bls/index.html",
@@ -93,6 +95,7 @@ self.__PRECACHE = [
   "pages/itls-chapter.html",
   "pages/itls.html",
   "pages/login.html",
+  "pages/lung-anatomy.js",
   "pages/lung-engine.js",
   "pages/lung-library.js",
   "pages/lung-sounds.css",
@@ -215,4 +218,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "a50577dd1b";
+self.__PRECACHE_VERSION = "ff82b51c21";

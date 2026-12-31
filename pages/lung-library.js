@@ -1,11 +1,14 @@
 /**
  * SmartCare Lung Sounds: clinical content.
  * SOUNDS are single sounds heard in isolation. PATIENTS map a sound recipe to
- * every auscultation site, so moving the stethoscope matters. CLIPS are the
+ * every auscultation site, so moving the stethoscope matters. Each sound's
+ * `brief` and `source` say at a glance what is heard and where it arises;
+ * lung-anatomy.js draws that place. CLIPS are the
  * audio files; lung-engine.js fits them to each breathing rate.
  *
  * Definitions and timing follow Sarkar et al., "Auscultation of the
- * respiratory system", Ann Thorac Med 2015;10:158-168.
+ * respiratory system", Ann Thorac Med 2015;10:158-168, checked against the
+ * MSD Manual, "Evaluation of the Patient With Pulmonary Issues".
  */
 const LUNG_LIBRARY = (() => {
   "use strict";
@@ -226,6 +229,13 @@ const LUNG_LIBRARY = (() => {
   const SOUNDS = {
     vesicular: {
       name: "Vesicular",
+      brief: "Soft, low rustle · most of the chest",
+      source: {
+        title: "Air moving through open airways",
+        text: "Listen for a soft rustle, longer and stronger on breathing in.",
+        when: "No gap between the phases",
+        label: ["Lobar and", "segmental airways"],
+      },
       group: "Normal",
       tone: "normal",
       recipe: { breath: "vesicular" },
@@ -267,6 +277,13 @@ const LUNG_LIBRARY = (() => {
     },
     bronchovesicular: {
       name: "Bronchovesicular",
+      brief: "Medium pitch · both phases about equal",
+      source: {
+        title: "Between vesicular and bronchial",
+        text: "Listen for breathing in and out that last about the same time.",
+        when: "Normal between the shoulder blades and near the upper sternum",
+        label: ["Near the", "main bronchi"],
+      },
       group: "Normal",
       tone: "normal",
       recipe: { breath: "bronchovesicular" },
@@ -293,6 +310,13 @@ const LUNG_LIBRARY = (() => {
     },
     bronchial: {
       name: "Bronchial",
+      brief: "Hollow and louder · normal only centrally",
+      source: {
+        title: "Large-airway sound, little filtered",
+        text: "Over the outer chest, it suggests solid lung is carrying central sound to the surface.",
+        when: "Breathing out is longer, after a short gap",
+        label: ["Trachea and", "main bronchi"],
+      },
       group: "Normal",
       tone: "caution",
       pill: "Depends on site",
@@ -322,6 +346,13 @@ const LUNG_LIBRARY = (() => {
     },
     tracheal: {
       name: "Tracheal",
+      brief: "Harsh, hollow and loud · over the neck",
+      source: {
+        title: "Turbulent air in the windpipe",
+        text: "Listen for a loud rush of air without a musical note.",
+        when: "Both phases about equal, with a gap between",
+        label: ["Trachea"],
+      },
       group: "Normal",
       tone: "normal",
       recipe: { breath: "tracheal" },
@@ -348,6 +379,13 @@ const LUNG_LIBRARY = (() => {
     },
     diminished: {
       name: "Diminished",
+      brief: "Same character, much quieter",
+      source: {
+        title: "Less sound reaching the chest wall",
+        text: "Airflow is weak, or something is blocking the sound on its way out.",
+        when: "Compare the same spot on the other side",
+        label: ["Weak airflow or", "blocked sound"],
+      },
       group: "Reduced",
       tone: "caution",
       recipe: { breath: "vesicular", level: 0.3 },
@@ -376,6 +414,13 @@ const LUNG_LIBRARY = (() => {
     },
     absent: {
       name: "Absent",
+      brief: "Nothing heard · compare sides at once",
+      source: {
+        title: "No breath sound getting through",
+        text: "Air, fluid or a blocked airway can silence one side of the chest.",
+        when: "Silent in both phases",
+        label: ["Left lung,", "as an example"],
+      },
       group: "Reduced",
       tone: "critical",
       recipe: { breath: "vesicular", level: 0 },
@@ -403,6 +448,13 @@ const LUNG_LIBRARY = (() => {
     },
     wheezeMono: {
       name: "Wheeze, monophonic",
+      brief: "One clear note · breathing out",
+      source: {
+        title: "One narrowed airway",
+        text: "Listen for a single musical note that keeps almost the same pitch.",
+        when: "Expiratory in this example",
+        label: ["One narrowed", "bronchus"],
+      },
       group: "Continuous",
       tone: "caution",
       recipe: { add: [clip("wheezeMono", 0.95)] },
@@ -432,6 +484,13 @@ const LUNG_LIBRARY = (() => {
     },
     wheezeInsp: {
       name: "Wheeze, inspiratory",
+      brief: "Musical note · breathing in",
+      source: {
+        title: "Narrowing heard on breathing in",
+        text: "Listen for a musical note over the chest, then check the neck for stridor.",
+        when: "Inspiratory in this example",
+        label: ["Narrowed", "airways"],
+      },
       group: "Continuous",
       tone: "caution",
       recipe: { add: [clip("wheezeInsp", 0.8)] },
@@ -463,6 +522,13 @@ const LUNG_LIBRARY = (() => {
     },
     wheeze: {
       name: "Wheeze, low-pitched",
+      brief: "One lower note · mostly breathing out",
+      source: {
+        title: "A narrowed airway vibrating",
+        text: "Listen for one held musical note, lower than a typical wheeze.",
+        when: "Mostly expiratory",
+        label: ["A narrowed", "airway"],
+      },
       group: "Continuous",
       tone: "caution",
       recipe: { add: [clip("wheeze", 0.8)] },
@@ -505,6 +571,13 @@ const LUNG_LIBRARY = (() => {
     },
     wheezePoly: {
       name: "Wheeze, polyphonic",
+      brief: "Several notes together · breathing out",
+      source: {
+        title: "Many airways narrowed",
+        text: "Listen for a chord: several notes that start and stop together.",
+        when: "Expiratory in this example",
+        label: ["Large central", "airways"],
+      },
       group: "Continuous",
       tone: "caution",
       recipe: { add: [clip("wheezePoly", 0.95)] },
@@ -518,7 +591,7 @@ const LUNG_LIBRARY = (() => {
         ["Timing", "Mostly expiratory; both phases when severe"],
         ["Best heard", "Across the whole chest"],
       ],
-      why: "Many airways of different sizes narrow at the same time, and each one adds its own note.",
+      why: "Breathing out squeezes the narrowed large central airways. Several vibrate at once, each with its own note.",
       causes: [
         "Asthma",
         "COPD exacerbation",
@@ -534,6 +607,13 @@ const LUNG_LIBRARY = (() => {
     },
     rhonchi: {
       name: "Rhonchi",
+      brief: "Low, snoring rumble · may shift with a cough",
+      source: {
+        title: "Partly blocked larger airways",
+        text: "Listen for a low, snoring sound that a cough may change.",
+        when: "Either phase; both in this example",
+        label: ["Larger airways,", "with secretions"],
+      },
       group: "Continuous",
       tone: "caution",
       recipe: { add: [clip("rhonchi", 0.6)] },
@@ -562,6 +642,13 @@ const LUNG_LIBRARY = (() => {
     },
     stridor: {
       name: "Stridor",
+      brief: "Harsh, high-pitched · loudest at the neck",
+      source: {
+        title: "Upper-airway narrowing",
+        text: "Listen for a harsh, high-pitched sound, strongest over the neck.",
+        when: "Often inspiratory; both phases in this example",
+        label: ["Upper airway"],
+      },
       group: "Continuous",
       tone: "critical",
       recipe: { add: [clip("stridor", 0.6)] },
@@ -595,6 +682,13 @@ const LUNG_LIBRARY = (() => {
     },
     squawk: {
       name: "Squawk",
+      brief: "One short squeak · late on breathing in",
+      source: {
+        title: "A small airway opening late",
+        text: "Listen for one brief squeak near the end of breathing in.",
+        when: "Late inspiration only",
+        label: ["Small outer", "airways"],
+      },
       group: "Continuous",
       tone: "caution",
       recipe: { add: [clip("squawk", 0.8)] },
@@ -611,7 +705,7 @@ const LUNG_LIBRARY = (() => {
         ["Duration", "Less than 200 ms"],
         ["Timing", "Late inspiration, often after crackles"],
       ],
-      why: "A small airway snaps open and its walls oscillate briefly.",
+      why: "The leading explanation is a small airway that stays closed, then opens late and vibrates briefly. The exact mechanism is not settled.",
       causes: [
         "Hypersensitivity pneumonitis",
         "Pneumonia",
@@ -626,6 +720,13 @@ const LUNG_LIBRARY = (() => {
     },
     fine: {
       name: "Fine crackles",
+      brief: "Short, high, crisp clicks · late inspiration",
+      source: {
+        title: "Small airways snapping open",
+        text: "Listen for a shower of tiny clicks, like opening Velcro.",
+        when: "Mid to late inspiration",
+        label: ["Small airways", "at the bases"],
+      },
       group: "Discontinuous",
       tone: "caution",
       recipe: { add: [clip("fine", 1)] },
@@ -658,6 +759,13 @@ const LUNG_LIBRARY = (() => {
     },
     coarse: {
       name: "Coarse crackles",
+      brief: "Low, bubbling pops · fewer and longer",
+      source: {
+        title: "Larger airways, with secretions",
+        text: "Listen for separate low pops, like water bubbling.",
+        when: "Early inspiration; some on breathing out",
+        label: ["Larger airways,", "with secretions"],
+      },
       group: "Discontinuous",
       tone: "caution",
       recipe: { add: [clip("coarse", 0.7)] },
@@ -691,6 +799,13 @@ const LUNG_LIBRARY = (() => {
     },
     rub: {
       name: "Pleural friction rub",
+      brief: "Dry, leathery grating · in and out",
+      source: {
+        title: "Inflamed pleural surfaces rubbing",
+        text: "Listen for a rough scrape over one small area.",
+        when: "Both phases; it stops when the breath is held",
+        label: ["Pleural surface"],
+      },
       group: "Discontinuous",
       tone: "caution",
       recipe: { add: [clip("rub", 0.5)] },
