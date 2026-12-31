@@ -25,7 +25,7 @@
   };
   const root = document.documentElement;
   root.dataset.theme =
-    store.get("lung-theme", "dark") === "light" ? "light" : "dark";
+    store.get("lung-theme", "light") === "light" ? "light" : "dark";
 
   document.addEventListener("DOMContentLoaded", () => {
     const E = LungEngine;
@@ -362,12 +362,13 @@
       const xi = (sig.ti / sig.T) * w;
       const xe = ((sig.ti + sig.te) / sig.T) * w;
       g.fillStyle = ink("grid");
-      for (let t = 0.5; t < sig.T; t += 0.5)
-        g.fillRect((t / sig.T) * w, 26, 1, h - 60);
+      for (let x = 0; x < w; x += 22) g.fillRect(x, 26, 1, h - 60);
+      for (let y = 26; y <= h - 34; y += (h - 60) / 6)
+        g.fillRect(0, Math.round(y), w, 1);
       const insp = ink("insp"),
         exp = ink("exp");
       const mid = 26 + (h - 60) / 2;
-      const reach = (h - 60) / 2 / Math.max(0.5, sig.peak);
+      const reach = (h - 60) / 2 / Math.max(0.18, sig.peak);
       const step = (sig.T * sig.rate) / w;
       const start = t0 * sig.rate;
       for (let x = 0; x < w; x += 0.5) {
@@ -388,11 +389,11 @@
         );
       }
       // Phase brackets, from the same timings the audio was built with.
-      g.font = "700 11.5px Inter, system-ui, sans-serif";
+      g.font = "550 12px Inter, system-ui, sans-serif";
       g.textAlign = "center";
       [
-        [0, xi, insp, "INSPIRATION", "IN"],
-        [xi, xe, exp, "EXPIRATION", "OUT"],
+        [0, xi, insp, "Inspiration", "In"],
+        [xi, xe, exp, "Expiration", "Out"],
       ].forEach(([a, z, colour, long, short]) => {
         const y = h - 15;
         const room = z - a - 16;
@@ -401,10 +402,12 @@
         const c = (a + z) / 2;
         g.fillStyle = colour;
         g.fillText(name, c, y + 4);
-        g.fillRect(a + 8, y, c - half - a - 8, 1.5);
-        g.fillRect(c + half, y, z - 8 - c - half, 1.5);
+        g.globalAlpha = 0.6;
+        g.fillRect(a + 8, y, c - half - a - 8, 1);
+        g.fillRect(c + half, y, z - 8 - c - half, 1);
         g.fillRect(a + 8, y - 4, 1.5, 9);
         g.fillRect(z - 9.5, y - 4, 1.5, 9);
+        g.globalAlpha = 1;
       });
       g.textAlign = "left";
       if (st.marks && !blind()) drawMarks(g, b, t0, w, h);
@@ -438,7 +441,14 @@
       if (names) {
         g.font = "600 11.5px Inter, system-ui, sans-serif";
         g.textAlign = "center";
-        g.fillText(names[0].toUpperCase() + names.slice(1), w / 2, 17);
+        // Keep the annotation clear of the phase label and breath count.
+        if (w >= 320)
+          g.fillText(
+            names[0].toUpperCase() + names.slice(1),
+            w / 2,
+            17,
+            w - 230,
+          );
         g.textAlign = "left";
       }
     }
@@ -487,6 +497,7 @@
         drawPage(b);
       }
       const frac = u / sig.T;
+      $("cursor").hidden = !playing() && !t;
       $("cursor").style.left = $("cursor2").style.left = 100 * frac + "%";
       $("time").textContent = `${u.toFixed(1)} / ${sig.T.toFixed(1)} s`;
       if (!seeking) $("seek").value = Math.round(1000 * frac);
@@ -508,12 +519,10 @@
       if ($("phase").textContent !== label) {
         $("phase").textContent = label;
         $("phase").className = "phase " + phase;
-        // Spoken only when the slider is asked about, not on every frame.
-        $("seek").setAttribute(
-          "aria-valuetext",
-          `${u.toFixed(1)} of ${sig.T.toFixed(1)} seconds, ${label.toLowerCase()}`,
-        );
       }
+      const positionLabel = `${u.toFixed(1)} of ${sig.T.toFixed(1)} seconds, ${label.toLowerCase()}`;
+      if ($("seek").getAttribute("aria-valuetext") !== positionLabel)
+        $("seek").setAttribute("aria-valuetext", positionLabel);
       let vol = 0;
       if (u < sig.ti) vol = 0.5 - 0.5 * Math.cos((Math.PI * u) / sig.ti);
       else if (u < sig.ti + sig.te)
@@ -577,7 +586,7 @@
         g.lineTo(x, h / 2 - ((r.data[j] || 0) / top) * h * 0.4);
       }
       g.stroke();
-      g.fillStyle = ink("mu");
+      g.fillStyle = "#d5e4ee";
       g.font = "500 11px Inter, system-ui, sans-serif";
       const bar = (0.01 / span) * w;
       g.fillRect(10, h - 10, bar, 2);
@@ -674,7 +683,7 @@
       $("monPill").hidden = hide;
       $("monPill").textContent = s.pill || TONE[s.tone];
       $("monPill").className = "pill p-" + s.tone;
-      $("monName").classList.toggle("sr-only", !onPatient() && !inQuiz());
+      document.querySelector(".steps").hidden = inQuiz();
       $("brief").textContent = hide ? "" : onPatient() ? s.stem : s.brief;
       $("wave").setAttribute(
         "aria-label",
@@ -693,7 +702,7 @@
         : "None";
       $("rate").value = st.rate;
       $("rateVal").textContent = Math.round(st.rate) + "/min";
-      $("rateBtn").textContent = Math.round(st.rate) + "/min";
+      $("rateLabel").textContent = Math.round(st.rate) + "/min";
       $("rateBtn").setAttribute(
         "aria-label",
         `Breathing rate ${Math.round(st.rate)} per minute, change`,
@@ -706,6 +715,7 @@
       const block = playbackBlock();
       $("playBtn").disabled = Boolean(block);
       $("playLbl").textContent = playing() ? "Pause" : "Listen";
+      $("playBtn").title = $("playLbl").textContent;
       setIcon($("playBtn"), playing() ? "pause" : "play");
       if (block) {
         $("audioError").textContent = block;
@@ -719,15 +729,29 @@
 
     // ── LIBRARY AND NOTES ─────────────────────────────────────
     const library = () => (onPatient() ? L.PATIENTS : L.SOUNDS);
-    const open = (k) => (onPatient() ? openPatient(k) : openSound(k));
+    function open(k) {
+      if (onPatient()) openPatient(k);
+      else openSound(k);
+      // The library stays in reach even when the monitor is above the viewport.
+      if ($("stage").getBoundingClientRect().top < 0)
+        $("stage").scrollIntoView({ block: "start" });
+    }
     function renderPicker() {
       $("picker").hidden = inQuiz();
       $("lab").classList.toggle("quizzing", inQuiz());
       if (inQuiz()) return;
       const items = library();
+      $("libraryTitle").textContent = onPatient()
+        ? "Patient cases"
+        : "Sound library";
+      $("search").placeholder = onPatient()
+        ? "Search patients"
+        : "Search sounds";
+      $("search").setAttribute("aria-label", $("search").placeholder);
+      $("search").value = "";
+      renderChoices();
       const pickList = $("pick");
       pickList.setAttribute("aria-label", onPatient() ? "Patient" : "Sound");
-      pickList.classList.toggle("long", onPatient());
       pickList.replaceChildren();
       let group = null;
       Object.keys(items).forEach((k) => {
@@ -741,9 +765,64 @@
         );
       });
     }
+    // Keep a native selector for small screens and a searchable list on desktop.
+    const compact = matchMedia("(max-width: 1049px)");
+    const currentKey = () => (onPatient() ? st.patient : st.sound);
+    function matchingKeys() {
+      const items = library();
+      const query = $("search").value.toLowerCase().trim();
+      return Object.keys(items).filter((key) => {
+        const item = items[key];
+        return (
+          item.name.toLowerCase().includes(query) ||
+          item.group?.toLowerCase().startsWith(query)
+        );
+      });
+    }
+    function renderChoices() {
+      const choices = $("choices");
+      choices.replaceChildren();
+      const keys = matchingKeys();
+      $("count").textContent = keys.length;
+      $("empty").hidden = keys.length !== 0;
+      let group;
+      for (const key of keys) {
+        const item = library()[key];
+        if (!group || group.dataset.group !== item.group) {
+          group = el("div");
+          if (item.group) {
+            group.dataset.group = item.group;
+            group.append(el("h3", {}, item.group));
+          }
+          choices.append(group);
+        }
+        const button = el("button", { type: "button" }, item.name);
+        button.dataset.key = key;
+        button.onclick = () => open(key);
+        group.append(button);
+      }
+      syncChoices(false);
+    }
+    function syncChoices(reveal) {
+      const choices = $("choices");
+      for (const button of choices.querySelectorAll("button")) {
+        const active = button.dataset.key === currentKey();
+        button.setAttribute("aria-current", active);
+        if (active && reveal) {
+          const y = button.offsetTop - choices.scrollTop;
+          if (y < 0 || y + button.offsetHeight > choices.clientHeight)
+            choices.scrollTop = button.offsetTop - choices.clientHeight / 2;
+        }
+      }
+    }
     function step(by) {
-      const keys = Object.keys(library());
-      const i = keys.indexOf(onPatient() ? st.patient : st.sound);
+      let keys = matchingKeys();
+      if (!keys.includes(currentKey()) || keys.length < 2) {
+        $("search").value = "";
+        renderChoices();
+        keys = matchingKeys();
+      }
+      const i = keys.indexOf(currentKey());
       open(keys[(i + by + keys.length) % keys.length]);
     }
 
@@ -776,6 +855,11 @@
             added.length && breath ? "Over: " + breath.toLowerCase() + "." : "",
           when: "At: " + L.SITES[st.site].name,
         };
+      }
+      $("facts").replaceChildren();
+      if (!onPatient()) {
+        for (const [label, value] of subject().facts)
+          $("facts").append(el("dt", {}, label), el("dd", {}, value));
       }
       $("hearTitle").textContent = s.title;
       $("hearText").textContent = s.text;
@@ -816,9 +900,10 @@
           }),
         );
         b.onclick = () => {
-          if (inQuiz()) setMode(patient ? "patients" : "sounds", key);
-          else if (patient) openPatient(key);
-          else openSound(key);
+          if (inQuiz()) {
+            setMode(patient ? "patients" : "sounds", key);
+            $("stage").scrollIntoView({ block: "start" });
+          } else open(key);
           if (!playing()) play();
         };
         alike.append(b);
@@ -835,19 +920,12 @@
           act,
         );
       } else {
-        const facts = el("dl", { className: "facts" });
-        s.facts.forEach((f) =>
-          facts.append(
-            el("dt", { textContent: f[0] }),
-            el("dd", { textContent: f[1] }),
-          ),
-        );
         box.append(
           el(
             "div",
             { className: "cols" },
             section("How the sound is made", text(s.why)),
-            section("Tell it apart", text(s.listen), facts),
+            section("Tell it apart", text(s.listen)),
             section("Seen with", list(s.causes)),
           ),
           act,
@@ -892,8 +970,14 @@
         inQuiz() && !onPatient()
           ? 14 + Math.floor(Math.random() * 9)
           : subject().rr;
-      $("stage").classList.toggle("probe", onPatient());
-      if (!inQuiz()) $("pick").value = onPatient() ? st.patient : st.sound;
+      if (!inQuiz()) {
+        $("pick").value = currentKey();
+        if (!matchingKeys().includes(currentKey())) {
+          $("search").value = "";
+          renderChoices();
+        }
+        syncChoices(true);
+      }
       drawBody();
       renderSites();
       refresh(true);
@@ -990,7 +1074,7 @@
       $("qPrompt").textContent = patient
         ? subject().stem +
           " Place the stethoscope on the chest, front and back."
-        : "Press Listen, then choose.";
+        : "Press play, then choose a sound.";
       $("qScore").textContent = s.total
         ? `${s.right} of ${s.total} correct, streak ${s.streak}`
         : "No answers yet";
@@ -1103,7 +1187,7 @@
     let rateTimer;
     $("rate").oninput = () => {
       st.rate = Number($("rate").value);
-      $("rateVal").textContent = $("rateBtn").textContent = st.rate + "/min";
+      $("rateVal").textContent = $("rateLabel").textContent = st.rate + "/min";
       clearTimeout(rateTimer);
       rateTimer = setTimeout(refresh, 120);
     };
@@ -1133,6 +1217,37 @@
       seek($("seek").value / 1000);
     };
     $("seek").onchange = () => (seeking = false);
+    $("search").oninput = renderChoices;
+    $("search").onkeydown = (event) => {
+      if (event.key !== "Enter" || event.isComposing) return;
+      const first = matchingKeys()[0];
+      if (!first) return;
+      event.preventDefault();
+      open(first);
+      $("playBtn").focus();
+    };
+    compact.onchange = () => {
+      $("search").value = "";
+      renderChoices();
+      syncChoices(true);
+    };
+    $("helpBtn").onclick = () => $("help").showModal();
+    const enlarged = $("enlarged");
+    $("zoomBtn").onclick = () => {
+      if (enlarged.open) return enlarged.close();
+      enlarged.append($("chest"));
+      $("zoomBtn").title = "Close enlarged anatomy";
+      $("zoomBtn").setAttribute("aria-label", $("zoomBtn").title);
+      setIcon($("zoomBtn"), "x");
+      enlarged.showModal();
+    };
+    enlarged.onclose = () => {
+      enlarged.before($("chest"));
+      $("zoomBtn").title = "Expand anatomy";
+      $("zoomBtn").setAttribute("aria-label", $("zoomBtn").title);
+      setIcon($("zoomBtn"), "zoom-in");
+      $("zoomBtn").focus({ preventScroll: true });
+    };
     $("pick").onchange = () => open($("pick").value);
     $("prevBtn").onclick = () => step(-1);
     $("nextBtn").onclick = () => step(1);
@@ -1181,11 +1296,12 @@
 
     function syncTheme() {
       const light = root.dataset.theme === "light";
-      setIcon($("themeBtn"), light ? "sun" : "moon");
-      $("themeBtn").setAttribute(
-        "aria-label",
-        `Switch to ${light ? "dark" : "light"} theme`,
-      );
+      setIcon($("themeBtn"), light ? "moon" : "sun");
+      document.querySelector('meta[name="theme-color"]').content = ink("bg");
+      $("themeBtn").title = light
+        ? "Switch to dark theme"
+        : "Switch to light theme";
+      $("themeBtn").setAttribute("aria-label", $("themeBtn").title);
     }
     $("themeBtn").onclick = () => {
       root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
@@ -1196,7 +1312,12 @@
       if ($("expand") && !onPatient()) drawExpanded($("expand"), subject());
     };
     document.addEventListener("keydown", (e) => {
-      if (e.key !== " " || e.target.closest("button, input, select, a")) return;
+      if (
+        $("help").open ||
+        e.key !== " " ||
+        e.target.closest("button, input, select, a")
+      )
+        return;
       e.preventDefault();
       $("playBtn").click();
     });
@@ -1217,11 +1338,7 @@
     // ── START ─────────────────────────────────────────────────
     buildChest();
     syncTheme();
-    // Room for the controls beside the picture; on a phone they start folded.
-    if (matchMedia("(min-width: 900px)").matches) {
-      $("controls").hidden = false;
-      $("ctlBtn").setAttribute("aria-expanded", "true");
-    }
+
     const q = new URLSearchParams(location.search);
     const has = (o, k) => k && Object.prototype.hasOwnProperty.call(o, k);
     if (has(L.PATIENTS, q.get("patient")))
