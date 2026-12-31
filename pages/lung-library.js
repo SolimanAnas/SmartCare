@@ -1,8 +1,8 @@
 /**
  * SmartCare Lung Sounds: clinical content.
  * SOUNDS are single sounds heard in isolation. PATIENTS map a sound recipe to
- * every auscultation site, so moving the stethoscope matters. CLIPS are audio
- * files; every other sound is synthesised by lung-engine.js.
+ * every auscultation site, so moving the stethoscope matters. CLIPS are the
+ * audio files; lung-engine.js fits them to each breathing rate.
  *
  * Definitions and timing follow Sarkar et al., "Auscultation of the
  * respiratory system", Ann Thorac Med 2015;10:158-168.
@@ -114,10 +114,48 @@ const LUNG_LIBRARY = (() => {
   };
 
   // ── AUDIO CLIPS ─────────────────────────────────────────────
-  // One breath each, 3.75 s (16/min), with the file's own breath sound in it.
+  // One breath each, added sounds with the file's own breath sound in them.
   // Phase ends and event times were measured from the files.
-  const PERIOD = 3.75;
   const CLIPS = {
+    vesicular: {
+      file: "vesicular.wav",
+      period: 4,
+      ti: 1.6,
+      aud: 0.4,
+      level: 0.55,
+    },
+    bronchovesicular: {
+      file: "bronchovesicular.wav",
+      period: 4,
+      ti: 1.79,
+      level: 0.8,
+    },
+    bronchial: { file: "bronchial.wav", period: 4, ti: 1.39, level: 0.8 },
+    tracheal: { file: "tracheal.wav", period: 4, ti: 1.77, level: 1 },
+    wheezeMono: {
+      file: "wheeze-monophonic.wav",
+      period: 4,
+      ti: 1.63,
+      events: [["wheeze", 1.7, 2.05]],
+    },
+    wheezePoly: {
+      file: "wheeze-polyphonic.wav",
+      period: 4,
+      ti: 1.63,
+      events: [["wheeze", 1.7, 2.05]],
+    },
+    wheezeInsp: {
+      file: "wheeze-inspiratory.wav",
+      period: 4,
+      ti: 1.63,
+      events: [["wheeze", 0.4, 1.1]],
+    },
+    squawk: {
+      file: "squawk.wav",
+      period: 4,
+      ti: 1.64,
+      events: [["squawk", 1.19, 0.17]],
+    },
     wheeze: {
       file: "wheeze.wav",
       ti: 1.04,
@@ -167,36 +205,12 @@ const LUNG_LIBRARY = (() => {
   // Rate and I:E at which a clip needs no stretching (see timing()).
   const NATURAL = {};
   Object.keys(CLIPS).forEach((k) => {
-    CLIPS[k].end = 0.9 * PERIOD;
-    NATURAL[k] = { rr: 60 / PERIOD, ie: CLIPS[k].end / CLIPS[k].ti - 1 };
+    const c = CLIPS[k];
+    c.period = c.period || 3.75;
+    c.end = 0.955 * c.period;
+    NATURAL[k] = { rr: 60 / c.period, ie: c.end / c.ti - 1 };
   });
   const clip = (name, amp) => ({ type: "clip", name, amp });
-
-  // ── ADDED-SOUND INGREDIENTS ─────────────────────────────────
-  const poly = (amp) => ({
-    type: "wheeze",
-    amp,
-    voices: [
-      ["E", 432, 0.04, 0.92, 1],
-      ["E", 587, 0.12, 0.88, 0.7],
-      ["E", 764, 0.2, 0.8, 0.45],
-    ],
-  });
-  const polyBoth = (amp) => ({
-    type: "wheeze",
-    amp,
-    voices: poly(amp).voices.concat([
-      ["I", 498, 0.25, 0.9, 0.55],
-      ["I", 655, 0.4, 0.92, 0.35],
-    ]),
-  });
-  const fine = (amp, n, from) => ({
-    type: "crackles",
-    fine: true,
-    amp,
-    zones: [["I", from == null ? 0.52 : from, 0.98, n]],
-  });
-  const squawk = (amp) => ({ type: "squawk", amp });
 
   const at = (site, extra) =>
     Object.assign({ breath: SITES[site].normal }, extra);
@@ -208,8 +222,8 @@ const LUNG_LIBRARY = (() => {
       group: "Normal",
       tone: "normal",
       recipe: { breath: "vesicular" },
-      rr: 15,
-      ie: 1.6,
+      rr: NATURAL.vesicular.rr,
+      ie: NATURAL.vesicular.ie,
       sites: [
         "aRU",
         "aLU",
@@ -249,8 +263,8 @@ const LUNG_LIBRARY = (() => {
       group: "Normal",
       tone: "normal",
       recipe: { breath: "bronchovesicular" },
-      rr: 15,
-      ie: 1.4,
+      rr: NATURAL.bronchovesicular.rr,
+      ie: NATURAL.bronchovesicular.ie,
       sites: ["pRM", "pLM"],
       listen:
         "Between vesicular and bronchial in pitch and loudness. Inspiration and expiration last about the same time.",
@@ -276,8 +290,8 @@ const LUNG_LIBRARY = (() => {
       tone: "caution",
       pill: "Depends on site",
       recipe: { breath: "bronchial" },
-      rr: 15,
-      ie: 1.8,
+      rr: NATURAL.bronchial.rr,
+      ie: NATURAL.bronchial.ie,
       sites: ["manubrium"],
       listen:
         "Hollow, like air blown through a tube. Notice the short silence after inspiration, then a louder, longer expiration.",
@@ -304,8 +318,8 @@ const LUNG_LIBRARY = (() => {
       group: "Normal",
       tone: "normal",
       recipe: { breath: "tracheal" },
-      rr: 15,
-      ie: 1.4,
+      rr: NATURAL.tracheal.rr,
+      ie: NATURAL.tracheal.ie,
       sites: ["trachea"],
       listen:
         "Loud, harsh airflow in both phases with a clear gap between them. This is what unfiltered airway sound is like.",
@@ -380,8 +394,68 @@ const LUNG_LIBRARY = (() => {
       act: "Treat as time-critical. Reassess airway and breathing now, look for tension pneumothorax, and check tube position if intubated.",
       alike: [["diminished", "Diminished still has a faint rustle."]],
     },
+    wheezeMono: {
+      name: "Wheeze, monophonic",
+      group: "Continuous",
+      tone: "caution",
+      recipe: { add: [clip("wheezeMono", 0.95)] },
+      rr: NATURAL.wheezeMono.rr,
+      ie: NATURAL.wheezeMono.ie,
+      sites: ["aRM", "pRM"],
+      listen:
+        "One clear note that swells and fades through expiration at almost the same pitch. Breathing in has no note.",
+      facts: [
+        ["Pitch", "One note, 400 Hz or more; here near 450 Hz"],
+        ["Duration", "Continuous, usually longer than 80–100 ms"],
+        ["Timing", "Expiratory here; can be in both phases"],
+        ["Best heard", "Over the affected airway"],
+      ],
+      why: "One airway is narrowed at one point, so there is one source and one note.",
+      causes: [
+        "Inhaled foreign body",
+        "Tumour",
+        "Mucus plug",
+        "Bronchial stenosis",
+      ],
+      act: "Compare sides. In a child with sudden cough or choking, a one-sided wheeze is a foreign body until shown otherwise.",
+      alike: [
+        ["wheezePoly", "Several notes together: widespread narrowing."],
+        ["wheezeInsp", "The note comes on breathing in."],
+      ],
+    },
+    wheezeInsp: {
+      name: "Wheeze, inspiratory",
+      group: "Continuous",
+      tone: "caution",
+      recipe: { add: [clip("wheezeInsp", 0.8)] },
+      rr: NATURAL.wheezeInsp.rr,
+      ie: NATURAL.wheezeInsp.ie,
+      sites: ["aRU", "aLU", "aRM", "aLM"],
+      listen:
+        "A musical note on breathing in that rises slightly toward the end. Breathing out is only a soft rush of air.",
+      facts: [
+        ["Pitch", "Musical; here near 440 Hz"],
+        ["Timing", "Inspiration only in this example"],
+        [
+          "Best heard",
+          "Over the chest. If it is loudest over the neck, it is stridor",
+        ],
+      ],
+      why: "Narrowed airways can also flutter as air is drawn in, usually when narrowing is more marked.",
+      causes: [
+        "Severe asthma, usually with expiratory wheeze as well",
+        "COPD exacerbation",
+        "A fixed narrowing of a large airway",
+      ],
+      act: "Listen over the neck first: stridor needs airway help, not only a bronchodilator. Wheeze in both phases suggests severe narrowing.",
+      alike: [
+        ["stridor", "Harsher and loudest over the neck."],
+        ["wheezePoly", "Several notes, on breathing out."],
+        ["squawk", "A squawk is one very short squeak."],
+      ],
+    },
     wheeze: {
-      name: "Wheeze",
+      name: "Wheeze, low-pitched",
       group: "Continuous",
       tone: "caution",
       recipe: { add: [clip("wheeze", 0.8)] },
@@ -413,6 +487,7 @@ const LUNG_LIBRARY = (() => {
       ],
       act: "Loudness does not measure severity: a wheeze that fades while the patient tires is a warning. In a child who has choked, a one-sided wheeze is a foreign body until shown otherwise.",
       alike: [
+        ["wheezeMono", "Also one note, but higher, at the textbook pitch."],
         ["wheezePoly", "Several notes at once: widespread narrowing."],
         [
           "rhonchi",
@@ -425,20 +500,14 @@ const LUNG_LIBRARY = (() => {
       name: "Wheeze, polyphonic",
       group: "Continuous",
       tone: "caution",
-      recipe: {
-        breath: "vesicular",
-        level: 0.8,
-        exp: 0.5,
-        aud: 1,
-        add: [poly(0.25)],
-      },
-      rr: 20,
-      ie: 2.6,
+      recipe: { add: [clip("wheezePoly", 0.95)] },
+      rr: NATURAL.wheezePoly.rr,
+      ie: NATURAL.wheezePoly.ie,
       sites: ["aRU", "aLU", "aRM", "aLM", "pRL", "pLL"],
       listen:
-        "Several musical notes overlapping through a long expiration. They start at slightly different moments.",
+        "A chord: several musical notes sounding together all through a long expiration.",
       facts: [
-        ["Pitch", "High; several notes at once, 400 Hz or more"],
+        ["Pitch", "Several notes at once; here about 310, 450 and 700 Hz"],
         ["Timing", "Mostly expiratory; both phases when severe"],
         ["Best heard", "Across the whole chest"],
       ],
@@ -451,7 +520,8 @@ const LUNG_LIBRARY = (() => {
       ],
       act: "Many notes on both sides means widespread narrowing. Treat the bronchospasm and watch for tiring.",
       alike: [
-        ["wheeze", "A single steady note."],
+        ["wheezeMono", "A single steady note: one airway."],
+        ["wheezeInsp", "Heard on breathing in instead."],
         ["rhonchi", "Rhonchi are low and rough, and often shift with a cough."],
       ],
     },
@@ -511,6 +581,7 @@ const LUNG_LIBRARY = (() => {
       ],
       act: "Emergency. Keep the patient calm and in the position they choose, give oxygen, avoid examining the throat, and call for advanced airway help early.",
       alike: [
+        ["wheezeInsp", "Softer, and louder over the chest than the neck."],
         ["wheeze", "Wheeze is mainly expiratory and louder over the chest."],
         ["tracheal", "Normal tracheal sound is rushing air without a note."],
       ],
@@ -519,21 +590,17 @@ const LUNG_LIBRARY = (() => {
       name: "Squawk",
       group: "Continuous",
       tone: "caution",
-      recipe: {
-        breath: "vesicular",
-        level: 0.8,
-        add: [
-          squawk(0.34),
-          Object.assign(fine(0.3, 5, 0.42), { zones: [["I", 0.42, 0.68, 5]] }),
-        ],
-      },
-      rr: 18,
-      ie: 1.6,
+      recipe: { add: [clip("squawk", 0.8)] },
+      rr: NATURAL.squawk.rr,
+      ie: NATURAL.squawk.ie,
       sites: ["pRL", "pLL"],
       listen:
-        "A few crackles, then one short squeak near the end of inspiration.",
+        "A soft breath in, broken by one short squeak near its end. Breathing out is clear.",
       facts: [
-        ["Pitch", "Fundamental 200–300 Hz"],
+        [
+          "Pitch",
+          "Textbook squawk is 200–300 Hz; this example is higher, near 560 Hz",
+        ],
         ["Duration", "Less than 200 ms"],
         ["Timing", "Late inspiration, often after crackles"],
       ],
@@ -546,7 +613,7 @@ const LUNG_LIBRARY = (() => {
       ],
       act: "Uncommon. In an unwell patient without known lung fibrosis, consider pneumonia.",
       alike: [
-        ["wheeze", "A wheeze lasts far longer."],
+        ["wheezeInsp", "A wheeze lasts far longer."],
         ["fine", "Fine crackles have no musical note."],
       ],
     },
@@ -680,10 +747,10 @@ const LUNG_LIBRARY = (() => {
       ie: 2.8,
       map: each(LUNGS, () => ({
         breath: "vesicular",
-        level: 0.7,
+        level: 0.3,
         exp: 0.6,
         aud: 1,
-        add: [polyBoth(0.23)],
+        add: [clip("wheezePoly", 0.9), clip("wheezeInsp", 0.4)],
       })),
       findings: [
         "Polyphonic wheeze over the whole chest, both sides",
@@ -704,7 +771,7 @@ const LUNG_LIBRARY = (() => {
         level: 0.12,
         exp: 0.6,
         aud: 0.8,
-        add: [Object.assign(poly(0.018), { quiet: true })],
+        add: [Object.assign(clip("wheezePoly", 0.05), { quiet: true })],
       })),
       findings: [
         "Almost no air entry anywhere, on either side",
@@ -906,20 +973,20 @@ const LUNG_LIBRARY = (() => {
           breath: "vesicular",
           level: 0.35,
           aud: 0.9,
-          add: [Object.assign(clip("wheeze", 0.35), { muffle: 1500 })],
+          add: [Object.assign(clip("wheezeMono", 0.35), { muffle: 1500 })],
         })),
         {
           aRM: {
             breath: "vesicular",
             level: 0.4,
             aud: 0.9,
-            add: [clip("wheeze", 0.7)],
+            add: [clip("wheezeMono", 0.7)],
           },
           pRM: {
             breath: "vesicular",
             level: 0.4,
             aud: 0.9,
-            add: [clip("wheeze", 0.7)],
+            add: [clip("wheezeMono", 0.7)],
           },
         },
       ),
@@ -939,9 +1006,9 @@ const LUNG_LIBRARY = (() => {
       ie: 1.6,
       map: each(LUNGS, () => ({
         breath: "vesicular",
-        level: 1,
+        level: 0.7,
         aud: 0.9,
-        add: [poly(0.12), clip("fine", 0.7)],
+        add: [clip("wheezePoly", 0.5), clip("fine", 0.7)],
       })),
       findings: [
         "Widespread fine crackles and wheeze on both sides",
@@ -1013,8 +1080,9 @@ const LUNG_LIBRARY = (() => {
     QUIZ_SOUNDS: [
       "vesicular",
       "bronchial",
-      "wheeze",
+      "wheezeMono",
       "wheezePoly",
+      "wheezeInsp",
       "rhonchi",
       "stridor",
       "squawk",

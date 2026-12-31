@@ -1,20 +1,15 @@
 /**
  * SmartCare Lung Sound Engine
- * Builds auscultation audio for teaching, from one-breath audio clips where
- * there is one and by synthesis elsewhere. Knows nothing about the DOM,
- * Web Audio or clinical text: give it a recipe, get back PCM samples plus the
- * list of sound events in them. The page plays and draws those same samples,
- * so the trace is always exactly what is heard.
+ * Builds auscultation audio for teaching from one-breath audio clips, fitted
+ * to the breathing rate asked for. Breath sounds fall back to synthesis until
+ * their clip has loaded, and scattered crackles can be generated. Knows
+ * nothing about the DOM, Web Audio or clinical text: give it a recipe, get
+ * back PCM samples plus the list of sound events in them. The page plays and
+ * draws those same samples, so the trace is always exactly what is heard.
  *
- * Acoustic targets for the synthesised sounds (Sarkar et al., Ann Thorac Med 2015;10:158-168, which cites
- * the ATS and CORSA definitions):
- *   wheeze          continuous, dominant frequency >= 400 Hz
- *   rhonchus        continuous, dominant frequency <= 200 Hz, typically ~150 Hz
- *   squawk          inspiratory, < 200 ms, fundamental 200-300 Hz
- *   fine crackle    initial deflection 0.7 ms, two-cycle duration 5 ms
- *   coarse crackle  initial deflection 1.5 ms, two-cycle duration 10 ms
- *   vesicular       energy falls steeply above 100-200 Hz
- *   tracheal        broad, 100-1500 Hz, falling above ~800 Hz
+ * Generated crackles follow the ATS definitions quoted in Sarkar et al., Ann
+ * Thorac Med 2015;10:158-168: fine, initial deflection 0.7 ms and two cycles
+ * in 5 ms; coarse, 1.5 ms and 10 ms.
  *
  * Loudness is calibrated, never normalised per sound: a diminished breath
  * sound has to come out quieter than a normal one.
@@ -209,16 +204,22 @@ const LungEngine = (() => {
   const flowOut = (u) =>
     u <= 0 || u >= 1 ? 0 : (Math.pow(u, 0.7) * Math.pow(1 - u, 1.5)) / EXP_PEAK;
 
-  // Fade in over `a` and out over `r` (fractions of the event).
-  function fade(u, a, r) {
-    if (u <= 0 || u >= 1) return 0;
-    const s = Math.min(1, u / a, (1 - u) / r);
-    return s * s * (3 - 2 * s);
-  }
-
   function addBreath(out, rng, tm, recipe) {
     const spec = BREATHS[recipe.breath];
     if (!spec) return;
+    const c = clips[recipe.breath];
+    if (c) {
+      // `exp` and `aud` lengthen or strengthen expiration, as in obstruction.
+      const one = fitClip(
+        c,
+        tm,
+        recipe.aud == null ? c.aud : recipe.aud,
+        recipe.exp == null ? 1 : recipe.exp / spec.e,
+      );
+      const level = c.level * (recipe.level == null ? 1 : recipe.level);
+      repeat(out, one, tm, level);
+      return;
+    }
     const level = spec.level * (recipe.level == null ? 1 : recipe.level);
     if (!level) return;
     const n = out.length;
@@ -252,37 +253,7 @@ const LungEngine = (() => {
     }
   }
 
-  // ── CONTINUOUS ADDED SOUNDS ─────────────────────────────────
-  // One oscillating airway: a drifting tone with a few harmonics.
-  function tone(out, rng, t0, dur, o) {
-    const start = Math.round(t0 * RATE);
-    const n = Math.min(Math.round(dur * RATE), out.length - start);
-    if (n <= 0) return;
-    const slow = drift(rng, n, 3.5);
-    const fast = drift(rng, n, 45);
-    const amp = drift(rng, n, 7);
-    const h = o.harm;
-    let ph = rng() * TAU;
-    let norm = 0;
-    h.forEach((v) => (norm += v));
-    for (let i = 0; i < n; i++) {
-      const u = i / n;
-      const f =
-        o.f *
-        (1 +
-          o.glide * Math.sin(Math.PI * u) +
-          o.bend * (u - 0.5) +
-          o.wobble * slow[i] +
-          o.rough * 0.08 * fast[i]);
-      ph += (TAU * f) / RATE;
-      let v = 0;
-      for (let k = 0; k < h.length; k++) v += h[k] * Math.sin((k + 1) * ph);
-      let a = fade(u, o.attack, o.release) * (1 + 0.22 * amp[i]);
-      if (o.rough) a *= 1 - o.rough * 0.5 * (1 + fast[i]);
-      out[start + i] += (v / norm) * a * o.amp;
-    }
-  }
-
+  // ── ADDED SOUNDS ────────────────────────────────────────────
   function phaseSpan(tm, b, phase, from, to) {
     const base = b * tm.T + (phase === "I" ? 0 : tm.ti);
     const len = phase === "I" ? tm.ti : tm.te;
@@ -290,95 +261,6 @@ const LungEngine = (() => {
   }
 
   const ADDERS = {
-    // voices: [phase, frequency, start, end, relative level]
-    wheeze(out, rng, tm, a, ev) {
-      for (let b = 0; b < tm.breaths; b++) {
-        a.voices.forEach((v) => {
-          const from = clamp(v[2] + 0.03 * (rng() - 0.5), 0, 0.95);
-          const span = phaseSpan(tm, b, v[0], from, v[3]);
-          tone(out, rng, span[0], span[1], {
-            f: v[1] * (0.985 + 0.03 * rng()),
-            glide: 0.05,
-            bend: v[0] === "E" ? -0.1 : 0.08,
-            wobble: 0.016,
-            rough: 0,
-            harm: [1, 0.2, 0.07],
-            attack: 0.14,
-            release: 0.24,
-            amp: a.amp * v[4],
-          });
-          ev.push({ type: "wheeze", t: span[0], d: span[1], b });
-        });
-      }
-    },
-    rhonchus(out, rng, tm, a, ev) {
-      for (let b = 0; b < tm.breaths; b++) {
-        a.voices.forEach((v) => {
-          const span = phaseSpan(tm, b, v[0], v[2], v[3]);
-          tone(out, rng, span[0], span[1], {
-            f: v[1] * (0.96 + 0.08 * rng()),
-            glide: 0.06,
-            bend: -0.08,
-            wobble: 0.05,
-            rough: 0.75,
-            harm: [1, 0.62, 0.4, 0.27, 0.16, 0.08],
-            attack: 0.12,
-            release: 0.2,
-            amp: a.amp * v[4],
-          });
-          ev.push({ type: "rhonchus", t: span[0], d: span[1], b });
-        });
-      }
-    },
-    stridor(out, rng, tm, a, ev) {
-      const hiss = shapedNoise(rng, out.length, [
-        ["highpass", 600, 0.8],
-        ["peak", 1300, 2, 8],
-        ["lowpass", 2000, 0.7],
-      ]);
-      for (let b = 0; b < tm.breaths; b++) {
-        a.voices.forEach((v) => {
-          const span = phaseSpan(tm, b, v[0], v[2], v[3]);
-          tone(out, rng, span[0], span[1], {
-            f: v[1] * (0.98 + 0.04 * rng()),
-            glide: 0.18,
-            bend: 0.06,
-            wobble: 0.03,
-            rough: 0.3,
-            harm: [1, 0.42, 0.3, 0.12],
-            attack: 0.16,
-            release: 0.2,
-            amp: a.amp * v[4],
-          });
-          const s = Math.round(span[0] * RATE);
-          const n = Math.round(span[1] * RATE);
-          for (let i = 0; i < n && s + i < out.length; i++)
-            out[s + i] +=
-              hiss[s + i] * a.amp * v[4] * 0.13 * fade(i / n, 0.2, 0.25);
-          ev.push({ type: "stridor", t: span[0], d: span[1], b });
-        });
-      }
-    },
-    squawk(out, rng, tm, a, ev) {
-      for (let b = 0; b < tm.breaths; b++) {
-        const t = b * tm.T + tm.ti * (0.7 + 0.03 * rng());
-        const d = 0.15 + 0.03 * rng();
-        tone(out, rng, t, d, {
-          f: 262 + 14 * rng(),
-          glide: 0.08,
-          bend: 0.05,
-          wobble: 0.01,
-          rough: 0,
-          harm: [1, 0.35, 0.16],
-          attack: 0.2,
-          release: 0.4,
-          amp: a.amp,
-        });
-        ev.push({ type: "squawk", t, d, b });
-      }
-    },
-
-    // ── DISCONTINUOUS ADDED SOUNDS ────────────────────────────
     // zones: [phase, from, to, count]. Airways re-open at a similar lung
     // volume each breath, so times are drawn once and only jittered.
     crackles(out, rng, tm, a, ev) {
@@ -416,40 +298,6 @@ const LungEngine = (() => {
         });
       }
     },
-    // Stick-slip friction: short bursts, mirrored in expiration as the
-    // pleural surfaces slide back over the same rough patch.
-    rub(out, rng, tm, a, ev) {
-      const grit = shapedNoise(rng, out.length, [
-        ["highpass", 110, 0.8],
-        ["peak", 240, 1.5, 9],
-        ["lowpass", 520, 0.7],
-      ]);
-      const marks = [];
-      const count = Math.max(4, Math.round(9 * a.count));
-      for (let i = 0; i < count; i++)
-        marks.push({
-          u: 0.12 + (0.74 * (i + 0.7 * rng())) / count,
-          d: 0.022 + 0.03 * rng(),
-          amp: 0.55 + 0.45 * rng(),
-        });
-      for (let b = 0; b < tm.breaths; b++) {
-        ["I", "E"].forEach((phase) => {
-          marks.forEach((m) => {
-            const u = phase === "I" ? m.u : (1 - m.u) * 0.72;
-            const t = phaseSpan(tm, b, phase, u + 0.008 * rng(), 1)[0];
-            const s = Math.round(t * RATE);
-            const n = Math.round(m.d * RATE);
-            const k = a.amp * m.amp * (phase === "I" ? 1 : 0.8) * 0.45;
-            for (let i = 0; i < n && s + i < out.length; i++) {
-              const v = i / n;
-              out[s + i] +=
-                grit[s + i] * k * Math.min(1, v / 0.08) * Math.pow(1 - v, 1.2);
-            }
-            ev.push({ type: "rub", t, d: m.d, b });
-          });
-        });
-      }
-    },
   };
 
   // Crackle waveform: two cycles whose width grows with time under a smooth
@@ -472,11 +320,12 @@ const LungEngine = (() => {
   // ── AUDIO CLIPS ─────────────────────────────────────────────
   // One-breath audio files. `ti` and `end` are where inspiration and
   // expiration finish in the file; `events` mark its added sounds as
-  // [type, start, duration]. At the clip's own timing it plays untouched.
+  // [type, start, duration]. Breath sounds also give `level`, their calibrated
+  // loudness, and `aud`, the audible fraction of expiration. At the clip's own timing it plays untouched.
   // At any other rate each phase is stretched without changing its pitch.
   const clips = {};
   function addClip(name, data, meta) {
-    clips[name] = Object.assign({ data }, meta);
+    clips[name] = Object.assign({ data, aud: 1, level: 1, events: [] }, meta);
   }
 
   // 16-bit mono PCM only, which is how the clips are stored. Parsed by hand
@@ -548,34 +397,46 @@ const LungEngine = (() => {
     return out;
   }
 
-  ADDERS.clip = (out, rng, tm, a, ev) => {
-    const c = clips[a.name];
-    if (!c) return; // not loaded yet
+  // One breath of clip `c` fitted to `tm`. Only the first `c.aud` of its
+  // expiration carries sound; that part is spread over `aud` of the target.
+  function fitClip(c, tm, aud, expGain) {
     const nIn = Math.round(tm.ti * RATE),
-      nEx = Math.round(tm.te * RATE);
+      nEx = Math.round(tm.te * aud * RATE);
     const cIn = Math.round(c.ti * RATE),
-      cEnd = Math.round(c.end * RATE);
+      cEnd = Math.round((c.ti + (c.end - c.ti) * c.aud) * RATE);
     const one = new Float32Array(nIn + nEx);
     one.set(stretch(c.data, 0, cIn, nIn), 0);
     one.set(stretch(c.data, cIn, cEnd, nEx), nIn);
+    if (expGain !== 1) for (let i = nIn; i < one.length; i++) one[i] *= expGain;
     // Short fade so a sound still tailing off at the end does not click.
     const tail = Math.min(Math.round(0.03 * RATE), nEx);
     for (let i = 0; i < tail; i++) one[one.length - 1 - i] *= i / tail;
+    return one;
+  }
+
+  function repeat(out, one, tm, amp) {
+    for (let b = 0; b < tm.breaths; b++) {
+      const start = Math.round(b * tm.T * RATE);
+      for (let i = 0; i < one.length && start + i < out.length; i++)
+        out[start + i] += one[i] * amp;
+    }
+  }
+
+  ADDERS.clip = (out, rng, tm, a, ev) => {
+    const c = clips[a.name];
+    if (!c) return; // not loaded yet
+    repeat(out, fitClip(c, tm, c.aud, 1), tm, a.amp);
     const time = (t) =>
       t < c.ti
         ? (t / c.ti) * tm.ti
         : tm.ti + ((t - c.ti) / (c.end - c.ti)) * tm.te;
-    for (let b = 0; b < tm.breaths; b++) {
-      const start = Math.round(b * tm.T * RATE);
-      for (let i = 0; i < one.length && start + i < out.length; i++)
-        out[start + i] += one[i] * a.amp;
+    for (let b = 0; b < tm.breaths; b++)
       c.events.forEach((e) => {
         const t = time(e[1]);
         // Crackles keep their length; held sounds stretch with the breath.
         const d = e[2] < 0.06 ? e[2] : time(e[1] + e[2]) - t;
         ev.push({ type: e[0], t: b * tm.T + t, d, b });
       });
-    }
   };
 
   // ── HEART SOUNDS ────────────────────────────────────────────
@@ -624,7 +485,7 @@ const LungEngine = (() => {
     const rr = clamp(opts.rr || 15, 6, 60);
     const T = 60 / rr;
     const ie = clamp(opts.ie || 2, 0.5, 5); // expiration : inspiration
-    const pause = 0.1 * T;
+    const pause = 0.045 * T;
     const ti = Math.min((T - pause) / (1 + ie), 2.2);
     return {
       rr,

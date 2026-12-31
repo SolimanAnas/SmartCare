@@ -56,24 +56,39 @@ test("engine: every sound and patient site is finite and never clips", () => {
   }
 });
 
-test("engine: synthesised sounds meet their acoustic definitions", () => {
+test("library: sounds match the pitch and timing in their notes", () => {
   const hz = (k) => E.dominantHz(render(k).data);
-  expect(hz("wheezePoly")).toBeGreaterThanOrEqual(400);
   expect(hz("vesicular")).toBeLessThan(200);
   expect(hz("bronchial")).toBeGreaterThan(hz("vesicular") + 100);
+  expect(hz("tracheal")).toBeGreaterThan(hz("bronchial"));
+  expect(hz("wheezeMono")).toBeGreaterThanOrEqual(400);
+  expect(hz("wheezeInsp")).toBeGreaterThanOrEqual(400);
 
-  const squawk = render("squawk");
-  const s = squawk.events.find((e) => e.type === "squawk");
-  expect(s.d).toBeLessThan(0.2);
-  expect(E.dominantHz(squawk.data, s.t, s.t + s.d)).toBeGreaterThan(200);
-  expect(E.dominantHz(squawk.data, s.t, s.t + s.d)).toBeLessThan(310);
+  const during = (r, a, b) =>
+    rms(r.data.slice(Math.round(a * E.RATE), Math.round(b * E.RATE)));
+  // Bronchial has a silent gap between phases; vesicular fades out early.
+  const br = render("bronchial");
+  expect(during(br, 1.42, 1.54)).toBeLessThan(0.01);
+  const ve = render("vesicular");
+  expect(during(ve, 2.6, 3.8)).toBeLessThan(0.001);
+  expect(during(ve, 1.7, 2.3)).toBeLessThan(0.6 * during(ve, 0.3, 1.3));
+
+  const sq = render("squawk");
+  const e = sq.events[0];
+  expect(e.d).toBeLessThan(0.2);
+  expect(e.t / sq.ti).toBeGreaterThan(0.6);
+  expect(Math.abs(E.dominantHz(sq.data, e.t, e.t + e.d) - 556)).toBeLessThan(
+    30,
+  );
+  const inWheeze = render("wheezeInsp");
+  expect(inWheeze.events.every((v) => inspiratory(inWheeze, v))).toBe(true);
 });
 
 test("engine: clips play untouched at their own rate and keep pitch at others", () => {
   for (const [k, c] of Object.entries(L.CLIPS)) {
     const recipe = { add: [{ type: "clip", name: k, amp: 0.1 }] };
     const ie = c.end / c.ti - 1;
-    const own = E.render(recipe, { rr: 16, ie });
+    const own = E.render(recipe, { rr: 60 / c.period, ie });
     expect(own.ti).toBeCloseTo(c.ti, 3);
     const file = fs.readFileSync(
       path.join(__dirname, "../sounds/lung", c.file),
@@ -135,7 +150,7 @@ test("engine: loudness carries meaning and renders repeat exactly", () => {
   expect(rms(heard("effusion", "pRL").data)).toBeLessThan(
     0.1 * rms(heard("effusion", "pLL").data),
   );
-  expect(render("squawk").data).toEqual(render("squawk").data);
+  expect(heard("copd", "pRL").data).toEqual(heard("copd", "pRL").data);
 });
 
 test("library: references resolve", () => {
