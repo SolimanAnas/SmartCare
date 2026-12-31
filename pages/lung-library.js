@@ -154,9 +154,7 @@ const LUNG_LIBRARY = (() => {
       file: "squawk.wav",
       period: 4,
       ti: 1.64,
-      events: [["squawk", 1.325, 0.14]].concat(
-        [1.02, 1.09, 1.135, 1.205, 1.262].map((t) => ["fine", t, 0.005]),
-      ),
+      events: [["squawk", 1.19, 0.17]],
     },
     wheeze: {
       file: "wheeze.wav",
@@ -173,10 +171,10 @@ const LUNG_LIBRARY = (() => {
     },
     stridor: {
       file: "stridor.wav",
-      ti: 1.62,
+      ti: 1.21,
       events: [
-        ["stridor", 0.2, 1.33],
-        ["stridor", 1.78, 1.1],
+        ["stridor", 0.47, 0.67],
+        ["stridor", 1.27, 0.47],
       ],
     },
     fine: {
@@ -197,21 +195,18 @@ const LUNG_LIBRARY = (() => {
     },
     rub: {
       file: "pleural-rub.wav",
-      ti: 1.6,
+      period: 4,
+      ti: 1.64,
       events: [
-        [0.3, 0.157],
-        [0.491, 0.141],
-        [0.69, 0.087],
-        [0.787, 0.178],
-        [0.999, 0.157],
-        [1.184, 0.151],
-        [1.833, 0.155],
-        [2.048, 0.151],
-        [2.255, 0.224],
-        [2.501, 0.154],
-        [2.714, 0.185],
-        [2.987, 0.254],
-      ].map((e) => ["rub", ...e]),
+        ["rub", 0.29, 0.21],
+        ["rub", 0.59, 0.22],
+        ["rub", 0.92, 0.27],
+        ["rub", 1.23, 0.17],
+        ["rub", 2.01, 0.26],
+        ["rub", 2.44, 0.39],
+        ["rub", 2.9, 0.33],
+        ["rub", 3.27, 0.17],
+      ],
     },
   };
   // Rate and I:E at which a clip needs no stretching (see timing()).
@@ -574,15 +569,12 @@ const LUNG_LIBRARY = (() => {
       ie: NATURAL.stridor.ie,
       sites: ["trachea"],
       listen:
-        "A loud, harsh, rasping note all through breathing in, rough and unsteady rather than a clean whistle. Breathing out is much quieter. Often audible without a stethoscope.",
+        "A loud, harsh note on breathing in, then a second, shorter one as breathing out begins. Often audible without a stethoscope.",
       facts: [
-        [
-          "Pitch",
-          "High and harsh; the main note here moves between about 450 and 650 Hz",
-        ],
+        ["Pitch", "High, loud and tonal"],
         [
           "Timing",
-          "Classically inspiratory. This example is biphasic, with inspiration dominant; a clear expiratory part suggests a fixed or severe narrowing",
+          "Classically inspiratory. In both phases, as here, suspect a fixed or severe narrowing",
         ],
         ["Best heard", "Over the neck, louder than over the chest"],
       ],
@@ -610,11 +602,11 @@ const LUNG_LIBRARY = (() => {
       ie: NATURAL.squawk.ie,
       sites: ["pRL", "pLL"],
       listen:
-        "A soft breath in with a few faint crackles, then one short squeak near its end. Breathing out is clear.",
+        "A soft breath in, broken by one short squeak near its end. Breathing out is clear.",
       facts: [
         [
           "Pitch",
-          "Short musical sound, 200–300 Hz; this simulated example rises and falls around 260 Hz",
+          "Short musical sound, 200–300 Hz; this simulated example is near 260 Hz",
         ],
         ["Duration", "Less than 200 ms"],
         ["Timing", "Late inspiration, often after crackles"],
@@ -701,17 +693,17 @@ const LUNG_LIBRARY = (() => {
       name: "Pleural friction rub",
       group: "Discontinuous",
       tone: "caution",
-      recipe: { add: [clip("rub", 0.7)] },
+      recipe: { add: [clip("rub", 0.5)] },
       rr: NATURAL.rub.rr,
       ie: NATURAL.rub.ie,
       sites: ["aLL", "pLL"],
       listen:
-        "Dry, leathery scrapes and creaks close to the ear, in uneven bursts as the chest moves in. A similar, quieter run returns as it moves out.",
+        "A close, grating scrape in separate bursts as the chest moves in, then a similar run of bursts as it moves out.",
       facts: [
         ["Quality", "Non-musical, short explosive bursts"],
         [
           "Timing",
-          "Both phases; the outward pattern usually mirrors the inward one",
+          "Both phases; the outward scrape usually mirrors the inward one",
         ],
         ["Best heard", "Small area, usually the lower side of the chest"],
       ],
@@ -973,7 +965,7 @@ const LUNG_LIBRARY = (() => {
         ),
       ),
       findings: [
-        "Harsh stridor, loudest on breathing in with a quieter part on breathing out, strongest over the neck",
+        "Stridor, longest and loudest on breathing in, strongest over the neck",
         "The same note, fainter, over all of the chest: it is transmitted",
       ],
       exam: "Barking cough, suprasternal recession, low-grade fever.",
@@ -1043,8 +1035,8 @@ const LUNG_LIBRARY = (() => {
       rr: 24,
       ie: 1.5,
       map: {
-        aLL: { breath: "vesicular", level: 0.4, add: [clip("rub", 0.7)] },
-        pLL: { breath: "vesicular", level: 0.5, add: [clip("rub", 0.42)] },
+        aLL: { breath: "vesicular", level: 0.4, add: [clip("rub", 0.5)] },
+        pLL: { breath: "vesicular", level: 0.5, add: [clip("rub", 0.3)] },
       },
       findings: [
         "Grating rub in both phases over a small area at the left base",
