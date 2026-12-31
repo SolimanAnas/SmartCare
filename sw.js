@@ -32,6 +32,7 @@ const CACHE_FIRST_PATTERNS = [
   /\/images\//,
   /\/algorithms\//,
   /\/fonts\//,
+  /\/sounds\//,
   /\/splash\//,
   /\/webfonts\//,
   /fonts\.googleapis\.com/,

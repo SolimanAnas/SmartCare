@@ -517,6 +517,29 @@ window.CPG_DATA = {
                     "icon": "wind"
                   }
                 ]
+              },
+              {
+                "title": "Lung sounds",
+                "items": [
+                  {
+                    "label": "Stridor",
+                    "sub": "Harsh note on breathing in: upper airway",
+                    "href": "../pages/lung-sounds.html?sound=stridor",
+                    "icon": "stethoscope"
+                  },
+                  {
+                    "label": "Wheeze",
+                    "sub": "Musical, mostly breathing out: narrowed lower airways",
+                    "href": "../pages/lung-sounds.html?sound=wheeze",
+                    "icon": "stethoscope"
+                  },
+                  {
+                    "label": "Absent breath sounds",
+                    "sub": "Compare sides at every level",
+                    "href": "../pages/lung-sounds.html?sound=absent",
+                    "icon": "stethoscope"
+                  }
+                ]
               }
             ]
           }

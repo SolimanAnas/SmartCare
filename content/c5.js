@@ -190,6 +190,35 @@ window.CPG_DATA = {
                     "sub": "Sinus tachycardia, right heart strain"
                   }
                 ]
+              },
+              {
+                "title": "Lung sounds",
+                "items": [
+                  {
+                    "label": "Acute asthma",
+                    "sub": "Listen across the whole chest",
+                    "href": "../pages/lung-sounds.html?patient=asthma",
+                    "icon": "stethoscope"
+                  },
+                  {
+                    "label": "Silent chest",
+                    "sub": "When the wheeze disappears",
+                    "href": "../pages/lung-sounds.html?patient=silent&site=aRU",
+                    "icon": "stethoscope"
+                  },
+                  {
+                    "label": "COPD exacerbation",
+                    "sub": "Quiet, long expiration, rhonchi",
+                    "href": "../pages/lung-sounds.html?patient=copd&site=aRU",
+                    "icon": "stethoscope"
+                  },
+                  {
+                    "label": "Pneumonia",
+                    "sub": "Find the right base",
+                    "href": "../pages/lung-sounds.html?patient=pneumonia&site=pRL",
+                    "icon": "stethoscope"
+                  }
+                ]
               }
             ]
           }
