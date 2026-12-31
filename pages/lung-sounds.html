@@ -23,10 +23,10 @@ nav button{flex:1;color:var(--sub)}nav [aria-pressed=true]{background:var(--pane
 .monitor .row{font-size:13px;color:#b5d4e6}.eyebrow{color:#73ebcf}
 svg{display:block;margin:auto;width:100%;height:clamp(160px,28vh,255px)}
 #lungs{transform-origin:150px 55px}
-.trace{position:relative;background:linear-gradient(90deg,#52dac615 40%,#83b2ff13 40%),repeating-linear-gradient(0deg,#ffffff0c 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,#ffffff0c 0 1px,transparent 1px 16px);border-radius:12px;overflow:hidden}
+.trace{position:relative;background:linear-gradient(90deg,#52dac615 var(--split,40%),#83b2ff13 var(--split,40%)),repeating-linear-gradient(0deg,#ffffff0c 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,#ffffff0c 0 1px,transparent 1px 16px);border-radius:12px;overflow:hidden}
 canvas{display:block;width:100%;height:84px}
 #cursor{position:absolute;top:0;bottom:0;width:2px;background:white;box-shadow:0 0 8px #fff}
-.phases{gap:0;font-size:12px;text-align:center;margin:6px 0 18px;color:#79e5d6}.phases span:first-child{width:40%}.phases span+span{width:60%;color:#abcaff}
+.phases{gap:0;font-size:12px;text-align:center;margin:6px 0 18px;color:#79e5d6}.phases span:first-child{width:var(--split,40%)}.phases span+span{width:calc(100% - var(--split,40%));color:#abcaff}
 .control button{background:#ffffff17;padding:8px 15px;font-size:18px}
 #play{flex:1;background:#78edd6;color:#092e3d;font-size:16px;min-height:48px}
 article{background:var(--panel);padding:20px;border:1px solid var(--line)}
@@ -47,7 +47,7 @@ footer{font-size:13px;color:var(--sub);margin:16px 4px}
 <nav aria-label="Training mode"><button>Learn</button><button>Compare</button><button>Quiz</button></nav>
 <div class="layout">
 <section class="monitor">
-<div class="row"><span class="eyebrow" id="phase">Ready</span><span>Simulated · 15/min</span></div>
+<div class="row"><span class="eyebrow" id="phase">Ready</span><span id="origin">Simulated · 15/min</span></div>
 <svg viewBox="0 0 300 220" role="img" aria-label="Illustration of lungs and branching airways">
 <defs>
 <radialGradient id="tissue" cx=".35" cy=".4" r=".75"><stop stop-color="#ffb6a8"/><stop offset=".58" stop-color="#e3797d"/><stop offset="1" stop-color="#9b435f"/></radialGradient>
@@ -67,7 +67,7 @@ footer{font-size:13px;color:var(--sub);margin:16px 4px}
 <path d="M142 11V66M158 11V66" stroke="#8e6860" stroke-width="3" stroke-dasharray="2 4"/>
 <path d="M150 62V72L121 93M150 72L179 93" stroke="#f5ddc5" stroke-linecap="round" stroke-width="10" fill="none"/>
 </svg>
-<div class="trace"><canvas id="wave" width="1000" height="180" aria-label="Audio amplitude over one four-second breath"></canvas><div id="cursor"></div></div>
+<div class="trace"><canvas id="wave" width="1000" height="180" aria-label="Audio amplitude over one breath"></canvas><div id="cursor"></div></div>
 <div class="phases"><span>Inspiration</span><span>Expiration</span></div>
 <div class="control"><button id="restart" aria-label="Restart breath">↺</button><button id="play">▶︎ Play sound</button><button id="loop" aria-pressed="true" style="font-size:13px">Loop on</button></div>
 </section>
@@ -79,7 +79,9 @@ footer{font-size:13px;color:var(--sub);margin:16px 4px}
 <div id="note" aria-live="polite"></div>
 <button id="next" hidden>Next sound →</button>
 </article></div>
-<footer>Simulated audio · Start at low volume. These examples illustrate sound patterns for study. They are not patient recordings or a diagnostic tool.
+<footer><div id="loader"><label>Load the six-sound reel locally <input style="max-width:100%" id="upload" type="file" accept=".mp3,.mp4"></label>
+<p id="status" role="status">All sounds are simulated until you select the original 22.7-second MP3 or MP4 from the Malke Asaad / Synapse Qbank reel. The file stays on this device for this session.</p></div>
+<p>Start at low volume. For study only. Breath phases are approximate. Source labels come from the reel and have not been independently validated.</p>
 <details><summary>Clinical references</summary><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4518345/">Auscultation of the respiratory system</a> · <a href="https://www.gla.ac.uk/media/Media_363722_smxx.pdf#page=32">University of Glasgow clinical examination guide</a></details></footer>
 </main>
 <script>
@@ -151,22 +153,34 @@ function synth(k){
  return out.map(x=>.58*x/peak);
 }
 const tracks=sounds.map((_,i)=>synth(i));
+const clipLength=3.75, samples=rate*clipLength;
+let loaded=false;
+function mapped(){return loaded && key<6}
+function duration(){return tracks[key].length/rate}
+function install(data){
+ if(data.length<6*samples)throw Error("Incomplete recording");
+ for(let i=0;i<6;i++)tracks[i]=data.slice(i*samples,(i+1)*samples);
+ loaded=true;
+}
+
 let ac,source,offset=0,started=0,loop=true,raf,mode=0,key=0,slot=0,pair=[0,1],order=[],round=0,score=0,answered=false,heard=false;
 function plot(){
+ document.documentElement.style.setProperty('--split',mapped()&&key===0?'28%':'40%');
+ $('origin').textContent=mode===2&&!answered?'Listening test':mapped()?'Reel · 16/min':'Simulated · 15/min';
  const c=$('wave').getContext('2d'),data=tracks[key];
  c.clearRect(0,0,1000,180);
  for(let i=0;i<250;i++){
   let peak=0;
-  for(let j=i*N/250;j<(i+1)*N/250;j++)peak=Math.max(peak,Math.abs(data[j]));
+  for(let j=i*data.length/250;j<(i+1)*data.length/250;j++)peak=Math.max(peak,Math.abs(data[j]));
   const h=Math.max(1,peak*149);
   c.fillStyle=i<100?'#65e7cb':'#8bb9ff';c.fillRect(i*4,90-h,2.7,h*2);
  }
 }
-function position(){return source?(offset+ac.currentTime-started)%seconds:offset}
+function position(){return source?(offset+ac.currentTime-started)%duration():offset}
 function draw(){
- const t=position(),inhale=t<1.6;
- const fill=(1-Math.cos(Math.PI*(inhale?t/1.6:(4-t)/2.4)))/2;
- $('cursor').style.left=25*t+'%';
+ const t=position(),d=duration(),split=d*(mapped()&&key===0?.28:.4),inhale=t<split;
+ const fill=(1-Math.cos(Math.PI*(inhale?t/split:(d-t)/(d-split))))/2;
+ $('cursor').style.left=100*t/d+'%';
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
   $('lungs').style.transform='scale('+(1+.052*fill)+','+(1+.084*fill)+')';
  $('phase').textContent=source?(inhale?'Inspiration':'Expiration'):offset?'Paused':'Ready';
@@ -181,7 +195,7 @@ function start(){
  try{
   ac??=new (window.AudioContext||window.webkitAudioContext)();
   ac.resume().catch(audioError);
-  const buffer=ac.createBuffer(1,N,rate);
+  const buffer=ac.createBuffer(1,tracks[key].length,rate);
   buffer.copyToChannel(tracks[key],0);
   source=ac.createBufferSource();source.buffer=buffer;source.loop=loop;
   source.connect(ac.destination);source.onended=()=>stop();
@@ -218,7 +232,7 @@ tabs.forEach((b,i)=>b.onclick=()=>{
 function answer(i){
  if(answered)return;
  if(!heard){$('note').textContent='Tap Play sound before choosing an answer.';return}
- answered=true;stop();if(i===key)score++;
+ answered=true;stop();plot();if(i===key)score++;
  render();
  const buttons=$('choices').children;
  buttons[key].className='correct';
@@ -256,6 +270,26 @@ function render(){
   button.onclick=()=>mode===2?answer(i):choose(i);choices.append(button);
  });
 }
+// Only these exact uploads have known labels and offsets. Never guess from duration alone.
+const offsets=new Map([['b84b190f3754dee4f08ece2579c31368121dde25ccc841b8ec0759859a0a4e79',264],['b9bf2ac96b11014bfe2a93452d2f84c55e70bc0e0796e4b03a41529bb530d93f',0]]);
+$('upload').onchange=async event=>{
+ const input=event.target,file=input.files[0];
+ if(!file)return;
+ input.disabled=true;
+ try{
+  if(file.size>500000)throw Error('Select the original six-sound MP3 or MP4.');
+  const bytes=await file.arrayBuffer();
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',bytes));
+  const id=Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('');
+  if(!offsets.has(id))throw Error('File not recognized. Select the original MP3 or MP4 so the labels match.');
+  const decoder=new OfflineAudioContext(1,rate,rate);
+  const decoded=await decoder.decodeAudioData(bytes);
+  install(decoded.getChannelData(0).subarray(offsets.get(id)));
+  mode=0;choose(0,false);
+  $('status').textContent='Six examples loaded from the reel. Vesicular and bronchial sounds remain simulated. Reload to reset.';
+ }catch(e){$('status').textContent=e.name==='Error'?e.message:'Cannot decode this file here. Try the original MP3 in Chrome.'}
+ finally{input.disabled=false;input.value=''}
+};
 choose(0,false);
 </script>
 </html>
