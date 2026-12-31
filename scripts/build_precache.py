@@ -39,6 +39,8 @@ CORE_FILES = [
     "icons/sprite.svg",
     "icons/pdf-icon.png",
     "images/image-01.png",
+    "images/lung-sounds-airway.webp",
+    "images/lung-sounds-lungs.webp",
     "courses/itls/index.html",
     "courses/itls/data/bundle.js",
     "courses/bls/index.html",
