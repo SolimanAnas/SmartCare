@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lung sounds · SmartCare</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#eef4f7;--panel:white;--ink:#122e45;--sub:#496378;--line:#dce6ed;--accent:#00685f;--mint:#d9f6ef}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#081523;--panel:#142638;--ink:#f1fbff;--sub:#b2c7d6;--line:#30465b;--accent:#7cead6;--mint:#164740}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:940px;margin:auto;padding:18px}
+header,nav,.row,.control,.phases{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin:0 2px 16px}a{color:var(--accent);font-weight:650;text-decoration:none}
+small,.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.3px;text-transform:uppercase}
+small{color:var(--sub)}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,32px);letter-spacing:-1px}
+h2{font-size:24px;letter-spacing:-.7px}
+nav{padding:4px;background:var(--line);border-radius:14px;margin:16px 0}
+button,select{font:inherit;font-weight:650;border:none;color:inherit;cursor:pointer;background:transparent;min-height:44px;border-radius:11px;padding:9px 12px}
+button:active{transform:scale(.98)}button:focus-visible,select:focus-visible{outline:3px solid #e79a38}
+nav button{flex:1;color:var(--sub)}nav [aria-pressed=true]{background:var(--panel);color:var(--accent);box-shadow:0 2px 6px #1232}
+.layout{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+.monitor,article{border-radius:22px;overflow:hidden;box-shadow:0 7px 24px #1534520a}
+.monitor{background:radial-gradient(ellipse at 50% 32%,#164762,#0c263d 55%,#081e33);color:white;padding:20px}
+.monitor .row{font-size:13px;color:#b5d4e6}.eyebrow{color:#73ebcf}
+svg{display:block;margin:auto;width:100%;height:clamp(160px,28vh,255px)}
+#lungs{transform-origin:150px 55px}
+.trace{position:relative;background:linear-gradient(90deg,#52dac615 40%,#83b2ff13 40%),repeating-linear-gradient(0deg,#ffffff0c 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,#ffffff0c 0 1px,transparent 1px 16px);border-radius:12px;overflow:hidden}
+canvas{display:block;width:100%;height:84px}
+#cursor{position:absolute;top:0;bottom:0;width:2px;background:white;box-shadow:0 0 8px #fff}
+.phases{gap:0;font-size:12px;text-align:center;margin:6px 0 18px;color:#79e5d6}.phases span:first-child{width:40%}.phases span+span{width:60%;color:#abcaff}
+.control button{background:#ffffff17;padding:8px 15px;font-size:18px}
+#play{flex:1;background:#78edd6;color:#092e3d;font-size:16px;min-height:48px}
+article{background:var(--panel);padding:20px;border:1px solid var(--line)}
+#choices,.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+#choices button,select,.pair button{border:1px solid var(--line);font-size:14px;min-width:0;text-align:left;background:var(--panel)}
+#choices [aria-pressed=true],.pair [aria-pressed=true],#choices .correct{background:var(--mint);color:var(--accent);border-color:var(--accent)}
+#choices .wrong{background:#ffe5db;color:#952f15;border-color:#d26038}
+#note{border-top:1px solid var(--line);padding-top:14px}
+p{color:var(--sub);margin-top:6px}strong{color:var(--accent)}
+footer{font-size:13px;color:var(--sub);margin:16px 4px}
+#next{background:var(--mint);color:var(--accent);width:100%;margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:680px){main{max-width:520px;padding:12px}.layout{grid-template-columns:1fr;gap:12px}nav{margin:10px 0}header{margin-bottom:6px}.monitor,article{padding:14px}svg{height:156px}canvas{height:65px}.phases{margin:4px 0 10px}#choices button{padding:8px}h2{font-size:21px}}
+</style>
+<main>
+<header><a href="ems-tools.html">‹ More Tools</a><small>SmartCare</small></header>
+<h1>Lung sounds</h1>
+<nav aria-label="Training mode"><button>Learn</button><button>Compare</button><button>Quiz</button></nav>
+<div class="layout">
+<section class="monitor">
+<div class="row"><span class="eyebrow" id="phase">Ready</span><span>Simulated · 15/min</span></div>
+<svg viewBox="0 0 300 220" role="img" aria-label="Illustration of lungs and branching airways">
+<defs>
+<radialGradient id="tissue" cx=".35" cy=".4" r=".75"><stop stop-color="#ffb6a8"/><stop offset=".58" stop-color="#e3797d"/><stop offset="1" stop-color="#9b435f"/></radialGradient>
+<linearGradient id="air"><stop stop-color="#988d87"/><stop offset=".42" stop-color="#fff1d9"/><stop offset="1" stop-color="#b8a69b"/></linearGradient>
+</defs>
+<g fill="#a5c1d3" font-family="system-ui" font-size="13"><text x="17" y="78">R</text><text x="274" y="78">L</text></g>
+<g id="lungs">
+<g id="tissues" fill="url(#tissue)" stroke="#ffb6a5" stroke-width="1.4">
+<path d="M122 38C107 17 74 50 58 81Q36 125 41 181Q41 202 63 194C95 181 126 190 133 164Q138 134 125 105C118 86 135 59 122 38Z"/>
+<path d="M178 38C193 17 226 50 242 81Q264 125 259 181Q259 202 237 194C201 180 176 191 171 169Q195 151 183 133C160 112 182 99 175 75Q170 51 178 38Z"/>
+</g>
+<path d="M49 108Q96 117 122 98M125 88Q103 145 44 165M178 92Q202 148 256 165" fill="none" stroke="#872d50" opacity=".55" stroke-width="2"/>
+<clipPath id="outline"></clipPath>
+<g clip-path="url(#outline)" id="branches" fill="none" stroke="#ffe6cf" stroke-linecap="round"/>
+</g>
+<rect x="141" y="6" width="18" height="68" rx="7" fill="url(#air)"/>
+<path d="M142 11V66M158 11V66" stroke="#8e6860" stroke-width="3" stroke-dasharray="2 4"/>
+<path d="M150 62V72L121 93M150 72L179 93" stroke="#f5ddc5" stroke-linecap="round" stroke-width="10" fill="none"/>
+</svg>
+<div class="trace"><canvas id="wave" width="1000" height="180" aria-label="Audio amplitude over one four-second breath"></canvas><div id="cursor"></div></div>
+<div class="phases"><span>Inspiration</span><span>Expiration</span></div>
+<div class="control"><button id="restart" aria-label="Restart breath">↺</button><button id="play">▶︎ Play sound</button><button id="loop" aria-pressed="true" style="font-size:13px">Loop on</button></div>
+</section>
+<article>
+<div class="row"><small id="label"></small><small id="score"></small></div>
+<h2 id="title"></h2>
+<div id="pair" class="pair" hidden></div>
+<div id="choices"></div>
+<div id="note" aria-live="polite"></div>
+<button id="next" hidden>Next sound →</button>
+</article></div>
+<footer>Simulated audio · Start at low volume. These examples illustrate sound patterns for study. They are not patient recordings or a diagnostic tool.
+<details><summary>Clinical references</summary><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4518345/">Auscultation of the respiratory system</a> · <a href="https://www.gla.ac.uk/media/Media_363722_smxx.pdf#page=32">University of Glasgow clinical examination guide</a></details></footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+for(const path of $("tissues").children)$("outline").append(path.cloneNode());
+for(const side of [-1,1]){
+ function twig(x,y,angle,len,w,depth){
+  const X=x+side*len*Math.sin(angle),Y=y+len*Math.cos(angle);
+  if(X<48||X>252||Y<44||Y>178||side*(X-150)<34 && depth<4)return;
+  const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+  path.setAttribute('d',`M${x} ${y} Q${x+(X-x)*.34} ${y+(Y-y)*.65} ${X} ${Y}`);
+  path.setAttribute('stroke-width',w);$('branches').append(path);
+  if(depth)for(const a of [-.56,.61])twig(X,Y,angle+a,len*.69,w*.64,depth-1);
+ }
+ for(const a of [.28,1.12,2.35])twig(150+side*29,93,a,30,5,5);
+}
+const sounds=[
+ ['Wheeze','Musical whistle','Follow the sustained, shifting pitch during expiration. Narrowed airways can produce this sound in asthma or COPD.'],
+ ['Rhonchi','Low, snoring rumble','Listen for a rough vibration across both phases. Secretions in larger airways can cause rhonchi that change after coughing.'],
+ ['Stridor','Harsh inspiratory sound','Listen for the loud tone on the inward breath. Stridor can signal upper airway obstruction and warrants urgent assessment.'],
+ ['Fine crackles','Brief, high pops','Listen near the end of inspiration for a cluster of tiny clicks. These may occur with pulmonary fibrosis or edema.'],
+ ['Coarse crackles','Longer, lower pops','Listen for separated, bubbling bursts. Coarse crackles can occur in either phase, including with bronchiectasis.'],
+ ['Pleural friction rub','Two-way grating','Listen for a rough, creaking sound as the breath moves in and out. Inflamed pleural surfaces can rub together.'],
+ ['Vesicular','Soft peripheral breath','Notice how the rustle fades early in expiration. This is a normal pattern over much of the lung surface.'],
+ ['Bronchial','Hollow and tubular','Hear the short gap followed by a prominent expiration. Expected over the trachea, this pattern over peripheral lung can suggest consolidation.']
+];
+// Construct a repeatable mono PCM breath. The chart and playback share these exact samples.
+const rate=24000,seconds=4,N=rate*seconds,tau=Math.PI*2;
+function synth(k){
+ let seed=781+k,low=0,band=0,slow=0,theta=0,peak=0;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const out=new Float32Array(N);
+ const envelope=x=>Math.sin(Math.PI*Math.max(0,Math.min(1,x)))**1.35;
+ for(let i=0;i<N;i++){
+  const t=i/rate,inward=t<1.6,u=inward?t/1.6:(t-1.6)/2.4;
+  const env=envelope(u),noise=2*rand()-1;
+  low+=.14*(noise-low);slow+=.031*(low-slow);band+=.16*(low-slow-band);
+  let v=band*(inward?1:.56);
+  if(k===0&&!inward){
+   theta+=tau*(470+105*Math.sin(3*u)+12*Math.sin(22*u)+9*noise)/rate;
+   v+=.46*(Math.sin(theta)+.24*Math.sin(2*theta)+.36*Math.sin(.73*theta));
+  }
+  if(k===1){
+   theta+=tau*(123+17*Math.sin(10*t)+26*low)/rate;
+   v+=(.38+.18*Math.sin(39*t))*(Math.sin(theta)+.55*Math.sin(2*theta)+.24*Math.sin(3*theta));
+  }
+  if(k===2&&inward){
+   theta+=tau*(755+155*Math.sin(3*u)+95*low)/rate;
+   v+=.43*Math.tanh(2*Math.sin(theta))+.6*low;
+  }
+  if(k===5)v=.54*band+(.45+1.2*Math.abs(low))*Math.pow(.5+.5*Math.sin(31*t+2*Math.sin(13*t)),3)*(low+.3*Math.tanh(9*band));
+  if(k===6&&!inward)v*=Math.max(0,1-u*1.6);
+  if(k===7)v=(low-slow+.35*noise)*(inward?.65:1)*envelope((u-.04)*1.08);
+  out[i]=v*env;
+ }
+ if(k===3||k===4){
+  const fine=k===3;
+  for(let j=0;j<(fine?24:14);j++){
+   const start=Math.floor(rate*(fine?.89+.64*rand():j<10?.24+1.25*rand():1.83+1.45*rand()));
+   const f=(fine?910:265)*(.76+.55*rand()),a=.48+.57*rand();
+   for(let n=0;n<rate*.06;n++){
+    const t=n/rate;
+    out[start+n]+=a*Math.exp(-t*(fine?490:145))*Math.sin(tau*f*t*(1+17*t));
+   }
+  }
+ }
+ for(const x of out)peak=Math.max(peak,Math.abs(x));
+ return out.map(x=>.58*x/peak);
+}
+const tracks=sounds.map((_,i)=>synth(i));
+let ac,source,offset=0,started=0,loop=true,raf,mode=0,key=0,slot=0,pair=[0,1],order=[],round=0,score=0,answered=false,heard=false;
+function plot(){
+ const c=$('wave').getContext('2d'),data=tracks[key];
+ c.clearRect(0,0,1000,180);
+ for(let i=0;i<250;i++){
+  let peak=0;
+  for(let j=i*N/250;j<(i+1)*N/250;j++)peak=Math.max(peak,Math.abs(data[j]));
+  const h=Math.max(1,peak*149);
+  c.fillStyle=i<100?'#65e7cb':'#8bb9ff';c.fillRect(i*4,90-h,2.7,h*2);
+ }
+}
+function position(){return source?(offset+ac.currentTime-started)%seconds:offset}
+function draw(){
+ const t=position(),inhale=t<1.6;
+ const fill=(1-Math.cos(Math.PI*(inhale?t/1.6:(4-t)/2.4)))/2;
+ $('cursor').style.left=25*t+'%';
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  $('lungs').style.transform='scale('+(1+.052*fill)+','+(1+.084*fill)+')';
+ $('phase').textContent=source?(inhale?'Inspiration':'Expiration'):offset?'Paused':'Ready';
+ if(source)raf=requestAnimationFrame(draw);
+}
+function stop(reset=true){
+ offset=reset?0:position();
+ if(source){source.onended=null;source.stop();source.disconnect();source=null}
+ cancelAnimationFrame(raf);$('play').textContent=offset?'▶︎ Resume':'▶︎ Play sound';draw();
+}
+function start(){
+ try{
+  ac??=new (window.AudioContext||window.webkitAudioContext)();
+  ac.resume().catch(audioError);
+  const buffer=ac.createBuffer(1,N,rate);
+  buffer.copyToChannel(tracks[key],0);
+  source=ac.createBufferSource();source.buffer=buffer;source.loop=loop;
+  source.connect(ac.destination);source.onended=()=>stop();
+  started=ac.currentTime;source.start(0,offset);
+  heard=true;$('play').textContent='Ⅱ Pause';draw();
+ }catch{audioError()}
+}
+function audioError(){stop();$('note').textContent='Audio unavailable. Open this page in Chrome or Safari and tap Play again.'}
+$('play').onclick=()=>source?stop(false):start();
+$('restart').onclick=()=>{stop();start()};
+$('loop').onclick=()=>{
+ loop=!loop;if(source)source.loop=loop;
+ $('loop').textContent=loop?'Loop on':'Loop off';$('loop').setAttribute('aria-pressed',loop);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop(false)});
+window.addEventListener('pagehide',()=>stop());
+function choose(i,play=true){
+ stop();key=i;heard=false;answered=false;plot();render();if(play)start();
+}
+function quiz(){
+ order=sounds.map((_,i)=>i);
+ for(let i=order.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];
+ }
+ round=score=0;choose(order[0],false);
+}
+const tabs=[...document.querySelectorAll('nav button')];
+tabs.forEach((b,i)=>b.onclick=()=>{
+ if(mode===i)return;
+ const previous=mode;mode=i;
+ if(i===2)quiz();
+ else choose(i===1?pair[slot]:previous===2?0:key,false);
+});
+function answer(i){
+ if(answered)return;
+ if(!heard){$('note').textContent='Tap Play sound before choosing an answer.';return}
+ answered=true;stop();if(i===key)score++;
+ render();
+ const buttons=$('choices').children;
+ buttons[key].className='correct';
+ if(i!==key)buttons[i].className='wrong';
+ $('title').textContent=i===key?'Correct · '+sounds[key][0]:'Answer · '+sounds[key][0];
+ $('next').focus({preventScroll:true});
+}
+$('next').onclick=()=>{if(++round===order.length)quiz();else choose(order[round])};
+function render(){
+ const blind=mode===2&&!answered;
+ tabs.forEach((b,i)=>b.setAttribute('aria-pressed',mode===i));
+ $('label').textContent=mode===2?'Question '+(round+1)+' / 8':mode===1?'Listening to '+('AB'[slot]):'Sound '+(key+1)+' / 8';
+ $('score').textContent=mode===2?'Score '+score+' / '+(round+Number(answered)):'';
+ $('title').textContent=blind?'What do you hear?':sounds[key][0];
+ $('note').innerHTML=blind?'Play the sample, then pick the sound you hear.': '<strong>'+sounds[key][1]+'</strong><p>'+sounds[key][2]+'</p>';
+ $('next').hidden=!answered;
+ $('next').textContent=round===7?'Play again · '+score+' / 8':'Next sound →';
+ const box=$('pair');box.hidden=mode!==1;box.replaceChildren();
+ const choices=$('choices');choices.replaceChildren();
+ if(mode===1){
+  for(let j=0;j<2;j++){
+   const select=document.createElement('select');
+   select.setAttribute('aria-label','Sound '+'AB'[j]);
+   sounds.forEach(([name],i)=>{const opt=new Option(name,i);opt.disabled=i===pair[1-j];select.add(opt)});
+   select.value=pair[j];select.onchange=()=>{pair[j]=Number(select.value);slot=j;choose(pair[j])};
+   box.append(select);
+   const button=document.createElement('button');button.textContent='▶︎ Listen '+'AB'[j];
+   button.setAttribute('aria-pressed',j===slot);
+   button.onclick=()=>{slot=j;choose(pair[j])};choices.append(button);
+  }
+ }else sounds.forEach(([name],i)=>{
+  const button=document.createElement('button');button.textContent=name;
+  if(!mode)button.setAttribute('aria-pressed',key===i);
+  button.disabled=answered;
+  button.onclick=()=>mode===2?answer(i):choose(i);choices.append(button);
+ });
+}
+choose(0,false);
+</script>
+</html>
