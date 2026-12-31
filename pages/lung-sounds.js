@@ -272,6 +272,8 @@
       drawCursor();
     }
     function noteHeard() {
+      // A muted transport must not satisfy the quiz listening requirement.
+      if (volume() <= 0 || !playing() || audio.ctx.state !== "running") return;
       if (onPatient()) st.heard.add(st.site);
       if (blind()) {
         quiz.played = true;
@@ -1114,6 +1116,7 @@
           audio.ctx.currentTime,
           0.02,
         );
+      if (playing() && !playbackBlock() && volume() > 0) noteHeard();
     }
     $("vol").value = store.get("lung-volume", 60);
     $("vol").oninput = () => {

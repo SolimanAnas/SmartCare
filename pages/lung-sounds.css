@@ -695,6 +695,33 @@ input[type="range"] {
 .lungs {
   transform-origin: 597px 560px;
 }
+/* Keep the source and its teaching summary together on a phone. The
+   interactive torso remains full-width to preserve its listening targets. */
+@media (max-width: 699px) {
+  .lab {
+    padding-top: 10px;
+  }
+  .step,
+  .select select {
+    height: 46px;
+  }
+  .stage {
+    margin-top: 8px;
+  }
+  .transport {
+    margin-top: 6px;
+  }
+  .play {
+    width: 48px;
+    height: 48px;
+  }
+  #body:not(.in-torso) {
+    max-height: min(244px, 31vh);
+  }
+  #wave {
+    height: 138px;
+  }
+}
 .side {
   font: 600 13px var(--font);
   fill: var(--mu);

@@ -559,3 +559,25 @@ test("offline: the illustration is in the precache list", () => {
   ])
     expect(list).toContain(f);
 });
+
+test("muted playback does not unlock a listening quiz", async ({ page }) => {
+  await open(page, "?quiz=sound");
+  await page.click("#muteBtn");
+  await page.click("#playBtn");
+  await expect(page.locator("#playLbl")).toHaveText("Pause");
+  await expect.poll(() => page.locator("#seek").inputValue()).not.toBe("0");
+  await expect(page.locator("#qOpts button").first()).toBeDisabled();
+  await page.click("#muteBtn");
+  await expect(page.locator("#qOpts button").first()).toBeEnabled();
+});
+
+test("phone: stridor waveform, anatomy and teaching heading fit together", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "?sound=stridor");
+  const lungs = await page.locator("#body").boundingBox();
+  const heading = await page.locator("#hearTitle").boundingBox();
+  expect(lungs.y + lungs.height).toBeLessThan(844);
+  expect(heading.y + heading.height).toBeLessThanOrEqual(844);
+});
