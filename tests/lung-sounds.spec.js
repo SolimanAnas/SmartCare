@@ -717,3 +717,56 @@ test("patient anatomy loads both views and all 14 sites work on compact screens"
   await page.click('#modes [data-v="sounds"]');
   await expect(torso).toBeHidden();
 });
+
+test("phone: anatomy leads both learning modes and returns to the same position after zoom", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await openSimulator(page);
+  const anatomy = page.locator("#chest");
+  const monitor = page.locator(".monitor");
+  const expectAnatomyFirst = async () => {
+    const a = await anatomy.boundingBox();
+    const m = await monitor.boundingBox();
+    expect(a.y + a.height).toBeLessThan(m.y);
+    expect(m.height).toBeLessThan(330);
+  };
+  await expectAnatomyFirst();
+  expect((await page.locator("#torso").boundingBox()).width).toBeGreaterThan(
+    225,
+  );
+  await page.click("#zoomBtn");
+  await expect(page.locator("#enlarged")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#zoomBtn")).toBeFocused();
+  await expectAnatomyFirst();
+  await page.click('#modes [data-v="patients"]');
+  await expectAnatomyFirst();
+  expect((await page.locator("#torso").boundingBox()).width).toBeGreaterThan(
+    330,
+  );
+  await page.click('#views [data-v="back"]');
+  await expect(page.locator("#torsoImage")).toHaveAttribute(
+    "data-view",
+    "back",
+  );
+  await expectAnatomyFirst();
+});
+
+test("standard footer keeps educational disclosure and all clinical sources accessible", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openSimulator(page);
+  const footer = page.locator("footer.app-footer");
+  await expect(footer).toContainText("Created & Maintained by Soliman Anas");
+  await expect(footer).toContainText("educational and revision purposes");
+  await expect(footer.locator("a")).toHaveCount(3);
+  expect((await footer.boundingBox()).height).toBeLessThan(120);
+  await page.click("#helpBtn");
+  await expect(page.locator("#help")).toBeVisible();
+  await expect(page.locator(".help-resources")).toContainText(
+    "not a validated",
+  );
+  await expect(page.locator(".help-resources a")).toHaveCount(5);
+});

@@ -277,8 +277,6 @@ header {
 }
 .title-row,
 .quiz,
-.edu,
-.foot,
 .notes {
   grid-column: 1/-1;
 }
@@ -307,7 +305,7 @@ h1 {
 .stage {
   scroll-margin-top: 16px;
   display: grid;
-  grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.52fr);
   gap: var(--gap);
   align-items: start;
 }
@@ -1390,26 +1388,37 @@ body:has(dialog[open]) {
   gap: 9px;
   margin-top: 14px;
 }
-.edu {
-  margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
+/* Standard SmartCare footer; clinical references live in the help dialog. */
+.app-footer {
   text-align: center;
-  font-style: italic;
+  padding: 16px 20px;
   color: var(--mu);
+  font-size: 0.8rem;
+  background: var(--raise);
+  border-top: 1px solid var(--line);
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
-.foot {
-  margin: 0 auto;
-  font-size: 0.84rem;
-  line-height: 1.6;
-  color: var(--mu);
-  max-width: 100ch;
+.app-footer div:first-child {
+  font-weight: 500;
+  margin-bottom: 4px;
 }
-.foot p + p {
-  margin-top: 6px;
+.app-footer div:last-child {
+  opacity: 0.85;
+  font-size: 0.7rem;
 }
-.foot a {
+.app-footer a {
+  color: inherit;
+  text-decoration: underline;
+}
+.help-resources {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.help-resources a {
   color: var(--accent-tx);
+  text-decoration: underline;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -1445,7 +1454,7 @@ body:has(dialog[open]) {
     width: 95%;
   }
   .stage {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
   }
   .mon-top h2 {
     font-size: 1.42rem;
@@ -1515,7 +1524,7 @@ body:has(dialog[open]) {
     font-size: 1.45rem;
   }
   .stage {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   }
   .folds button {
     font-size: 0.8rem;
@@ -1805,5 +1814,55 @@ body:has(dialog[open]) {
   }
   button:enabled:active {
     opacity: 0.8;
+  }
+}
+
+/* Anatomy-first compact learning layout. Keep the controls accessible. */
+@media (max-width: 739px) {
+  .stage > .chest .body-art:not(:has(.in-torso)) {
+    max-width: min(100%, clamp(205px, 58vw, 300px));
+    margin-top: -23px;
+  }
+  .stage > .chest .callout text {
+    transform: scale(1.27);
+  }
+  .monitor {
+    padding: 7px 12px 3px;
+    align-self: start;
+  }
+  #brief {
+    margin: 1px 0 5px;
+    line-height: 1.3;
+  }
+  #wave {
+    height: clamp(98px, 25vw, 120px);
+  }
+  #screen {
+    padding: 3px 0 2px;
+  }
+  .cursor.dot {
+    inset: 29px auto 36px 0;
+  }
+  .transport {
+    padding: 4px 0;
+    gap: 8px;
+  }
+  .folds {
+    padding-top: 0;
+  }
+  .folds button {
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 739px) {
+  .stage > .chest .body-art:has(.in-torso) {
+    max-width: min(100%, 83vw, 420px);
+  }
+  .stage > .chest:has(.in-torso) .chest-top {
+    padding: 3px 0;
+  }
+  .stage > .chest:has(.in-torso) .site-name {
+    margin-top: 4px;
   }
 }
