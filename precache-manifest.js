@@ -16,6 +16,7 @@ self.__PRECACHE = [
   "images/image-01.png",
   "images/lung-sounds-airway.webp",
   "images/lung-sounds-lungs.webp",
+  "images/lung-sounds-torso.webp",
   "courses/itls/index.html",
   "courses/itls/data/bundle.js",
   "courses/bls/index.html",
@@ -218,4 +219,4 @@ self.__PRECACHE = [
   "content/c8/c8s1.json",
   "content/c9/c9s1.json",
 ];
-self.__PRECACHE_VERSION = "5663eca740";
+self.__PRECACHE_VERSION = "34220c2a4c";

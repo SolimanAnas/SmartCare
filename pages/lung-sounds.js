@@ -118,7 +118,7 @@
       }
       return r;
     }
-    const body = LungAnatomy.create($("body"));
+    const body = LungAnatomy.create($("body"), $("torsoImage"));
     let sig = null; // the signal on screen and in the ears
 
     // Clips arrive after first paint; the current signal is then rebuilt.

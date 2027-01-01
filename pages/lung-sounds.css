@@ -19,9 +19,6 @@
   --urgent-tx: #b3321f;
   --ok: #047857;
   --bad: #b3321f;
-  --skin: #edf3f6;
-  --skin-line: #a9bfc2;
-  --bone: rgba(40, 74, 82, 0.24);
   --insp: #45ebcd;
   --exp: #9bb0ff;
   --added: #ffc46b;
@@ -47,9 +44,6 @@
   --urgent-tx: #ff9d8f;
   --ok: #43d6a0;
   --bad: #ff8f80;
-  --skin: #183541;
-  --skin-line: #38616d;
-  --bone: rgba(222, 240, 242, 0.24);
   --monitor: #09192b;
   color-scheme: dark;
 }
@@ -816,7 +810,23 @@ input[type="range"] {
   max-width: clamp(310px, 23vw, 357px);
   margin: auto;
 }
+/* Both views share one raster so changing sides never waits for a download. */
+#torsoImage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+#torsoImage img {
+  display: block;
+  width: 200%;
+  height: 100%;
+}
+#torsoImage[data-view="back"] img {
+  transform: translateX(-50%);
+}
 .body-art svg {
+  position: relative;
   display: block;
   width: 100%;
   height: auto;
@@ -841,19 +851,6 @@ input[type="range"] {
 }
 svg:not(.in-torso) .side {
   font-size: 48px;
-}
-.skin {
-  fill: var(--skin);
-  stroke: var(--skin-line);
-  stroke-width: 1.5;
-}
-.skin.line {
-  fill: none;
-}
-.bones {
-  fill: none;
-  stroke: var(--bone);
-  stroke-linecap: round;
 }
 #body {
   --mark: #ffe08a;

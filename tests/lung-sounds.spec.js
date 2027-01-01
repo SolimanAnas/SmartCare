@@ -560,6 +560,7 @@ test("offline: the illustration is in the precache list", () => {
   );
   for (const f of [
     "images/lung-sounds-lungs.webp",
+    "images/lung-sounds-torso.webp",
     "images/lung-sounds-airway.webp",
     "pages/lung-anatomy.js",
   ])
@@ -691,4 +692,28 @@ test("library sheet handles interruption, keyboard selection and breakpoint chan
   await expect(page.locator('#picker [aria-current="true"]')).toHaveText(
     "Acute asthma",
   );
+});
+
+test("patient anatomy loads both views and all 14 sites work on compact screens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openSimulator(page, "?patient=asthma");
+  const torso = page.locator("#torsoImage");
+  await torso.locator("img").evaluate((img) => img.decode());
+  for (const view of ["front", "back"]) {
+    await page.click(`#views [data-v="${view}"]`);
+    await expect(torso).toHaveAttribute("data-view", view);
+    await expect(torso).toBeVisible();
+    for (const [id, site] of Object.entries(L.SITES)) {
+      if (site.view !== view) continue;
+      const button = page.locator(`[data-site="${id}"]`);
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#siteName")).toHaveText(site.name);
+    }
+  }
+  await expect(page.locator("#chestHint")).toHaveText("14 of 14 sites heard");
+  await page.click('#modes [data-v="sounds"]');
+  await expect(torso).toBeHidden();
 });

@@ -13,76 +13,76 @@
 const LUNG_LIBRARY = (() => {
   "use strict";
 
-  // x / y: position on the 360 x 330 chest drawing. Anterior view: the
+  // x / y: position on the 360 x 354 chest map (top at y = -24). Anterior view: the
   // patient's right is on the left of the picture. Posterior: the reverse.
   const SITES = {
     trachea: {
       view: "front",
       x: 180,
-      y: 38,
+      y: 26,
       name: "Trachea",
       normal: "tracheal",
     },
     manubrium: {
       view: "front",
       x: 180,
-      y: 92,
+      y: 78,
       name: "Manubrium",
       normal: "bronchial",
     },
     aRU: {
       view: "front",
       x: 126,
-      y: 116,
+      y: 105,
       name: "Right upper, 2nd intercostal space",
       normal: "vesicular",
     },
     aLU: {
       view: "front",
       x: 234,
-      y: 116,
+      y: 105,
       name: "Left upper, 2nd intercostal space",
       normal: "vesicular",
     },
     aRM: {
       view: "front",
       x: 120,
-      y: 178,
+      y: 168,
       name: "Right middle, 4th intercostal space",
       normal: "vesicular",
     },
     aLM: {
       view: "front",
       x: 246,
-      y: 178,
+      y: 168,
       name: "Left middle, 4th intercostal space",
       normal: "vesicular",
     },
     aRL: {
       view: "front",
-      x: 88,
-      y: 236,
+      x: 95,
+      y: 206,
       name: "Right lower, mid-axillary line",
       normal: "vesicular",
     },
     aLL: {
       view: "front",
-      x: 272,
-      y: 236,
+      x: 265,
+      y: 206,
       name: "Left lower, mid-axillary line",
       normal: "vesicular",
     },
     pLU: {
       view: "back",
-      x: 122,
-      y: 100,
+      x: 143,
+      y: 92,
       name: "Left upper back",
       normal: "vesicular",
     },
     pRU: {
       view: "back",
-      x: 238,
-      y: 100,
+      x: 217,
+      y: 92,
       name: "Right upper back",
       normal: "vesicular",
     },
@@ -103,14 +103,14 @@ const LUNG_LIBRARY = (() => {
     pLL: {
       view: "back",
       x: 112,
-      y: 228,
+      y: 212,
       name: "Left base, back",
       normal: "vesicular",
     },
     pRL: {
       view: "back",
       x: 248,
-      y: 228,
+      y: 212,
       name: "Right base, back",
       normal: "vesicular",
     },
