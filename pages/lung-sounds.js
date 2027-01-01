@@ -118,7 +118,7 @@
       }
       return r;
     }
-    const body = LungAnatomy.create($("body"));
+    const body = LungAnatomy.create($("body"), $("torsoImage"));
     let sig = null; // the signal on screen and in the ears
 
     // Clips arrive after first paint; the current signal is then rebuilt.
@@ -732,6 +732,7 @@
     function open(k) {
       if (onPatient()) openPatient(k);
       else openSound(k);
+      reveal($("screen"));
       // The library stays in reach even when the monitor is above the viewport.
       if ($("stage").getBoundingClientRect().top < 0)
         $("stage").scrollIntoView({ block: "start" });
@@ -740,7 +741,6 @@
       $("picker").hidden = inQuiz();
       $("lab").classList.toggle("quizzing", inQuiz());
       if (inQuiz()) return;
-      const items = library();
       $("libraryTitle").textContent = onPatient()
         ? "Patient cases"
         : "Sound library";
@@ -750,22 +750,10 @@
       $("search").setAttribute("aria-label", $("search").placeholder);
       $("search").value = "";
       renderChoices();
-      const pickList = $("pick");
-      pickList.setAttribute("aria-label", onPatient() ? "Patient" : "Sound");
-      pickList.replaceChildren();
-      let group = null;
-      Object.keys(items).forEach((k) => {
-        const it = items[k];
-        if (it.group && (!group || group.label !== it.group)) {
-          group = el("optgroup", { label: it.group });
-          pickList.append(group);
-        }
-        (group || pickList).append(
-          el("option", { value: k, textContent: it.name }),
-        );
-      });
     }
-    // Keep a native selector for small screens and a searchable list on desktop.
+
+    // A single list serves the desktop sidebar and the compact dialog.
+    const sheet = $("libraryDialog");
     const compact = matchMedia("(max-width: 1049px)");
     const currentKey = () => (onPatient() ? st.patient : st.sound);
     function matchingKeys() {
@@ -798,7 +786,7 @@
         }
         const button = el("button", { type: "button" }, item.name);
         button.dataset.key = key;
-        button.onclick = () => open(key);
+        button.onclick = () => choose(key);
         group.append(button);
       }
       syncChoices(false);
@@ -816,7 +804,10 @@
       }
     }
     function step(by) {
-      let keys = matchingKeys();
+      let keys =
+        sheet.open || !compact.matches
+          ? matchingKeys()
+          : Object.keys(library());
       if (!keys.includes(currentKey()) || keys.length < 2) {
         $("search").value = "";
         renderChoices();
@@ -971,8 +962,11 @@
           ? 14 + Math.floor(Math.random() * 9)
           : subject().rr;
       if (!inQuiz()) {
-        $("pick").value = currentKey();
-        if (!matchingKeys().includes(currentKey())) {
+        $("pick").setAttribute(
+          "aria-label",
+          `Choose ${onPatient() ? "patient" : "sound"}, current selection ${subject().name}`,
+        );
+        if (!compact.matches && !matchingKeys().includes(currentKey())) {
           $("search").value = "";
           renderChoices();
         }
@@ -1160,7 +1154,26 @@
     }
 
     // ── WIRING ────────────────────────────────────────────────
-    onSeg("modes", (v) => v !== st.mode && setMode(v));
+    onSeg("modes", (v) => {
+      if (v === st.mode) return;
+      setMode(v);
+      reveal(inQuiz() ? $("quiz") : $("stage"));
+    });
+    // Cancel any in-flight reveal before showing a different subject.
+    function reveal(node) {
+      node.getAnimations().forEach((animation) => animation.cancel());
+      if (calm.matches) return;
+      node.animate(
+        [
+          { opacity: 0.6, transform: "translateY(5px)" },
+          { opacity: 1, transform: "none" },
+        ],
+        {
+          duration: 160,
+          easing: getComputedStyle(root).getPropertyValue("--ease").trim(),
+        },
+      );
+    }
     onSeg("qKinds", (v) => {
       if (v === quiz.kind) return;
       pause();
@@ -1223,13 +1236,47 @@
       const first = matchingKeys()[0];
       if (!first) return;
       event.preventDefault();
-      open(first);
-      $("playBtn").focus();
+      choose(first);
+      if (!compact.matches) $("playBtn").focus();
     };
-    compact.onchange = () => {
-      $("search").value = "";
-      renderChoices();
+
+    function choose(key) {
+      if (sheet.open) sheet.close();
+      open(key);
+    }
+    function placeLibrary() {
+      if (compact.matches) sheet.append($("picker"));
+      else {
+        if (sheet.open) sheet.close();
+        sheet.after($("picker"));
+      }
+      if (!inQuiz()) {
+        $("search").value = "";
+        renderChoices();
+        syncChoices(true);
+      }
+    }
+    compact.onchange = placeLibrary;
+    $("pick").onclick = () => {
+      if ($("search").value) {
+        $("search").value = "";
+        renderChoices();
+      }
+      sheet.showModal();
       syncChoices(true);
+    };
+    $("closeLibrary").onclick = () => sheet.close();
+    // Backdrop dismissal for browsers without closedby support.
+    sheet.onclick = (event) => {
+      if (event.target !== sheet) return;
+      const r = sheet.getBoundingClientRect();
+      if (
+        event.clientY < r.top ||
+        event.clientY > r.bottom ||
+        event.clientX < r.left ||
+        event.clientX > r.right
+      )
+        sheet.close();
     };
     $("helpBtn").onclick = () => $("help").showModal();
     const enlarged = $("enlarged");
@@ -1248,7 +1295,7 @@
       setIcon($("zoomBtn"), "zoom-in");
       $("zoomBtn").focus({ preventScroll: true });
     };
-    $("pick").onchange = () => open($("pick").value);
+
     $("prevBtn").onclick = () => step(-1);
     $("nextBtn").onclick = () => step(1);
     const fold = (id, show) => {
@@ -1257,6 +1304,7 @@
         show,
       );
       $(id).hidden = !show;
+      if (show) reveal($(id));
       page = -1;
       drawCursor();
     };
@@ -1314,6 +1362,7 @@
     document.addEventListener("keydown", (e) => {
       if (
         $("help").open ||
+        sheet.open ||
         e.key !== " " ||
         e.target.closest("button, input, select, a")
       )
@@ -1336,6 +1385,7 @@
     });
 
     // ── START ─────────────────────────────────────────────────
+    if (compact.matches) sheet.append($("picker"));
     buildChest();
     syncTheme();
 

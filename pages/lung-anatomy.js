@@ -1,3 +1,4 @@
+/* exported LungAnatomy */
 /**
  * SmartCare Lung Anatomy
  * One illustration, two views: the source of a sound, or the chest with its
@@ -80,17 +81,8 @@ const LungAnatomy = (() => {
     rub: { rub: true, type: "rub", at: [1000, 850] },
   }; // prettier-ignore
 
-  function create(svg) {
+  function create(svg, torso) {
     // ── STATIC ART ──────────────────────────────────────────────
-    const torso = add(svg, "g", { class: "torso-art" });
-    add(torso, "path", {
-      class: "skin",
-      d: "M144 -30V0C146 28 142 44 122 53C92 64 42 62 20 92C4 116 2 150 0 190V334H360V190C358 150 356 116 340 92C318 62 268 64 238 53C218 44 214 28 216 0V-30Z",
-    });
-    add(torso, "path", {
-      class: "skin line",
-      d: "M36 158C44 210 48 262 44 334M324 158C316 210 312 262 316 334",
-    });
     const art = add(svg, "g", {});
     const lungs = add(art, "g", { class: "lungs" });
     const box = { x: 170, y: 20, width: 860, height: 1140 };
@@ -108,34 +100,12 @@ const LungAnatomy = (() => {
       height: 570,
     });
     const onArt = add(art, "g", {});
-    const bones = add(svg, "g", { class: "bones" });
     const right = add(svg, "text", { class: "side" });
     const left = add(svg, "text", { class: "side" });
     const callout = add(svg, "g", { class: "callout" });
 
     let scene = null; // the overlay on show, with its moving parts
     let view = {};
-
-    // Ribs as mirrored arcs, plus the landmarks of each side.
-    function drawBones(back) {
-      let ribs = "";
-      for (let i = 0; i < 8; i++) {
-        const y = 92 + i * 23,
-          reach = 92 + i * 7,
-          drop = back ? 26 : 20;
-        [-1, 1].forEach((s) => {
-          ribs += back
-            ? `M${180 + s * 12} ${y - 8}Q${180 + s * reach * 0.8} ${y - 6} ${180 + s * reach} ${y + drop}`
-            : `M${180 + s * 14} ${y + 14}Q${180 + s * reach * 0.7} ${y + 24} ${180 + s * reach} ${y - 8}`;
-        });
-      }
-      const marks = back
-        ? "M180 40V300M86 92L158 98L132 188Q98 150 86 92ZM274 92L202 98L228 188Q262 150 274 92Z"
-        : "M172 74H188V206L180 220L172 206ZM168 72Q120 58 62 72M192 72Q240 58 298 72";
-      bones.replaceChildren();
-      add(bones, "path", { d: ribs, "stroke-width": 5 });
-      add(bones, "path", { d: marks, "stroke-width": back ? 5 : 6 });
-    }
 
     // ── OVERLAYS ────────────────────────────────────────────────
     const clear = () => {
@@ -270,27 +240,27 @@ const LungAnatomy = (() => {
     function setView(torsoOn, back) {
       view = { torso: torsoOn, back };
       svg.setAttribute("viewBox", torsoOn ? "0 -24 360 354" : "30 8 1140 1160");
-      torso.style.display = bones.style.display = torsoOn ? "" : "none";
+      torso.hidden = !torsoOn;
+      torso.dataset.view = back ? "back" : "front";
+      // Keep the ribs and posterior landmarks visible through the lung overlay.
+      lungs.style.opacity = torsoOn ? (back ? 0.47 : 0.62) : "";
       art.setAttribute(
         "transform",
         !torsoOn
           ? ""
           : (back ? "translate(360 0) scale(-1 1) " : "") +
-              "translate(6.9 -28) scale(.29)",
+              "translate(36 -18) scale(.24)",
       );
-      trunk.style.opacity = torsoOn && back ? 0.45 : "";
+      trunk.style.opacity = torsoOn && back ? 0.1 : "";
       svg.classList.toggle("in-torso", torsoOn);
       const put = (n, x, y, t) => {
         n.setAttribute("x", x);
         n.setAttribute("y", y);
         n.textContent = t;
       };
-      put(right, torsoOn ? 14 : 200, torsoOn ? 318 : 430, back ? "L" : "R");
-      put(left, torsoOn ? 338 : 985, torsoOn ? 318 : 430, back ? "R" : "L");
-      if (torsoOn) {
-        drawBones(back);
-        clear();
-      }
+      put(right, torsoOn ? 14 : 200, torsoOn ? 14 : 430, back ? "L" : "R");
+      put(left, torsoOn ? 338 : 985, torsoOn ? 14 : 430, back ? "R" : "L");
+      if (torsoOn) clear();
     }
 
     /**

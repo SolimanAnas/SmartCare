@@ -362,15 +362,20 @@ test("picker: arrows step through every sound and wrap round", async ({
 }) => {
   await openSimulator(page);
   const keys = Object.keys(L.SOUNDS);
-  await expect(page.locator("#pick option")).toHaveCount(keys.length);
+  await expect(page.locator("#choices button")).toHaveCount(keys.length);
   await page.click("#prevBtn");
-  await expect(page.locator("#pick")).toHaveValue(keys[keys.length - 1]);
+  await expect(page.locator('#choices [aria-current="true"]')).toHaveAttribute(
+    "data-key",
+    keys[keys.length - 1],
+  );
   for (const k of keys) {
     await page.click("#nextBtn");
-    await expect(page.locator("#pick")).toHaveValue(k);
+    await expect(
+      page.locator('#choices [aria-current="true"]'),
+    ).toHaveAttribute("data-key", k);
   }
   await page.click('#modes [data-v="patients"]');
-  await expect(page.locator("#pick option")).toHaveCount(
+  await expect(page.locator("#choices button")).toHaveCount(
     Object.keys(L.PATIENTS).length,
   );
   await page.click("#nextBtn");
@@ -555,6 +560,7 @@ test("offline: the illustration is in the precache list", () => {
   );
   for (const f of [
     "images/lung-sounds-lungs.webp",
+    "images/lung-sounds-torso.webp",
     "images/lung-sounds-airway.webp",
     "pages/lung-anatomy.js",
   ])
@@ -613,12 +619,16 @@ test("library: filter by name or group, step through results and reset in Patien
   await expect(page.locator("#choices button")).toHaveCount(2);
 });
 
-test("phone: the native picker and enlarged anatomy keep the same sound and view", async ({
+test("phone: the library sheet and enlarged anatomy keep the same sound and view", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openSimulator(page);
-  await page.selectOption("#pick", "fine");
+  await page.click("#pick");
+  await page.fill("#search", "crackles");
+  await page.click('#choices [data-key="fine"]');
+  await expect(page.locator("#libraryDialog")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#pick")).toBeFocused();
   await expect(page.locator("#monName")).toHaveText("Fine crackles");
   await page.click("#zoomBtn");
   await expect(page.locator("#enlarged #body")).toBeVisible();
@@ -631,9 +641,79 @@ test("phone: the native picker and enlarged anatomy keep the same sound and view
     "aria-pressed",
     "true",
   );
-  await expect(page.locator("#pick")).toHaveValue("fine");
+  await expect(page.locator('#choices [aria-current="true"]')).toHaveAttribute(
+    "data-key",
+    "fine",
+  );
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(page.locator('#choices [aria-current="true"]')).toHaveText(
     "Fine crackles",
   );
+});
+
+test("library sheet handles interruption, keyboard selection and breakpoint changes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openSimulator(page);
+  const dialog = page.locator("#libraryDialog");
+  const trigger = page.locator("#pick");
+  await expect(page.locator(".brand img")).toHaveAttribute(
+    "src",
+    "../icons/icon.png",
+  );
+  await page.evaluate(() => {
+    for (let i = 0; i < 3; i++) {
+      document.getElementById("pick").click();
+      document.getElementById("closeLibrary").click();
+    }
+  });
+  await expect(dialog).toBeHidden();
+  await trigger.press("Enter");
+  await expect(page.locator("#closeLibrary")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.click('#modes [data-v="patients"]');
+  await trigger.press("Space");
+  await page.keyboard.press("Tab");
+  await expect(page.locator("#search")).toBeFocused();
+  await page.keyboard.type("asthma");
+  await page.keyboard.press("Enter");
+  await expect(trigger).toBeFocused();
+  await expect(page.locator("#monName")).toHaveText("Acute asthma");
+  await trigger.press("Enter");
+  await expect(dialog).toHaveCSS("transform", "none");
+  await expect(page.locator("#choices button")).toHaveCount(
+    Object.keys(L.PATIENTS).length,
+  );
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('#picker [aria-current="true"]')).toHaveText(
+    "Acute asthma",
+  );
+});
+
+test("patient anatomy loads both views and all 14 sites work on compact screens", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openSimulator(page, "?patient=asthma");
+  const torso = page.locator("#torsoImage");
+  await torso.locator("img").evaluate((img) => img.decode());
+  for (const view of ["front", "back"]) {
+    await page.click(`#views [data-v="${view}"]`);
+    await expect(torso).toHaveAttribute("data-view", view);
+    await expect(torso).toBeVisible();
+    for (const [id, site] of Object.entries(L.SITES)) {
+      if (site.view !== view) continue;
+      const button = page.locator(`[data-site="${id}"]`);
+      await button.click();
+      await expect(button).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("#siteName")).toHaveText(site.name);
+    }
+  }
+  await expect(page.locator("#chestHint")).toHaveText("14 of 14 sites heard");
+  await page.click('#modes [data-v="sounds"]');
+  await expect(torso).toBeHidden();
 });
