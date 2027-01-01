@@ -10,7 +10,7 @@
     />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <title>SmartCare · Lung Sounds Simulator</title>
     <meta
@@ -103,17 +103,7 @@
     <header>
       <div class="app-header">
         <a href="../index.html" class="brand" aria-label="SmartCare home">
-          <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
-            <rect width="36" height="36" rx="10" fill="currentColor" />
-            <path
-              d="M5 19h6l4-11 6 20 4-12 2 3h4"
-              fill="none"
-              stroke="white"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2.6"
-            />
-          </svg>
+          <img src="../icons/icon.png" width="36" height="36" alt="" />
           <span>Smart<span>Care</span></span>
         </a>
         <div class="seg modes" role="group" aria-label="Mode" id="modes">
@@ -233,10 +223,26 @@
         </div>
       </section>
 
+      <dialog
+        id="libraryDialog"
+        aria-labelledby="libraryTitle"
+        closedby="any"
+      ></dialog>
       <nav class="picker" id="picker" aria-labelledby="libraryTitle">
         <div class="bar">
           <h2 id="libraryTitle">Sound library</h2>
-          <span id="count"></span>
+          <span id="count" aria-live="polite"></span>
+          <button
+            type="button"
+            class="icon-btn"
+            id="closeLibrary"
+            aria-label="Close library"
+            autofocus
+          >
+            <svg class="ico" aria-hidden="true">
+              <use href="../icons/sprite.svg#x" />
+            </svg>
+          </button>
         </div>
         <label class="search">
           <svg class="ico" aria-hidden="true">
@@ -259,12 +265,17 @@
             <div class="mon-top">
               <div class="subject">
                 <h2 id="monName"></h2>
-                <span class="select">
-                  <select id="pick" aria-label="Sound"></select>
+                <button
+                  type="button"
+                  class="select"
+                  id="pick"
+                  aria-haspopup="dialog"
+                  aria-controls="libraryDialog"
+                >
                   <svg class="ico" aria-hidden="true">
                     <use href="../icons/sprite.svg#chevron-down" />
                   </svg>
-                </span>
+                </button>
               </div>
               <span class="pill" id="monPill"></span>
             </div>
